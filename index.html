@@ -66,21 +66,26 @@
       </div>
     </header>
 
-    <!-- Main Game Stage -->
-    <main id="stage-wrap">
-      <canvas id="game-canvas" width="960" height="600"></canvas>
-
-      <!-- Touch Controls for Mobile/Tablet -->
-      <div id="touch-controls" class="hidden">
+    <!-- Main Play Area (controls flank map in landscape, sit below in portrait — never covering the map!) -->
+    <div id="play-area">
+      <div id="touch-left" class="touch-dock hidden">
         <div id="joystick-zone">
           <div id="joystick-base">
             <div id="joystick-knob"></div>
           </div>
         </div>
-        <button id="btn-touch-dash">🐾 PULO!</button>
       </div>
 
-      <!-- Start / Character Selection Overlay -->
+      <main id="stage-wrap">
+        <canvas id="game-canvas" width="960" height="600"></canvas>
+      </main>
+
+      <div id="touch-right" class="touch-dock hidden">
+        <button id="btn-touch-dash" type="button">🐾<span>PULO!</span></button>
+      </div>
+    </div>
+
+    <!-- Start / Character Selection Overlay -->
       <section id="screen-menu" class="overlay">
         <div class="menu-panel">
           <div class="title-badge">🐾 HORA DOS ZOOMIES! 🐾</div>
@@ -186,7 +191,6 @@
           </div>
         </div>
       </section>
-    </main>
   </div>
 
   <!-- Friendly rotate-to-landscape suggestion for iPhone portrait mode -->

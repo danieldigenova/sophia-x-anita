@@ -1,5 +1,5 @@
 // Offline Service Worker for Sophia Loren x Anita PWA (iOS & Android Web App)
-const CACHE_NAME = 'sophia-x-anita-v1';
+const CACHE_NAME = 'sophia-x-anita-v2';
 const ASSETS = [
   './',
   './index.html',

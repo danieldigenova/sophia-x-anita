@@ -12,7 +12,13 @@
   const screenMenu = document.getElementById('screen-menu');
   const screenPause = document.getElementById('screen-pause');
   const screenGameover = document.getElementById('screen-gameover');
-  const touchControls = document.getElementById('touch-controls');
+  const touchLeft = document.getElementById('touch-left');
+  const touchRight = document.getElementById('touch-right');
+
+  function setTouchControlsVisible(visible) {
+    touchLeft.classList.toggle('hidden', !visible);
+    touchRight.classList.toggle('hidden', !visible);
+  }
 
   const hudSophia = document.getElementById('hud-sophia');
   const hudAnita = document.getElementById('hud-anita');
@@ -2144,8 +2150,7 @@
     screenPause.classList.add('hidden');
     screenGameover.classList.add('hidden');
     hud.classList.remove('hidden');
-    if (isTouch && gameMode === '1p') touchControls.classList.remove('hidden');
-    else touchControls.classList.add('hidden');
+    setTouchControlsVisible(isTouch && gameMode === '1p');
   }
 
   function pauseGame() {
@@ -2164,7 +2169,7 @@
     state = 'menu';
     GameAudio.stopMusic();
     hud.classList.add('hidden');
-    touchControls.classList.add('hidden');
+    setTouchControlsVisible(false);
     screenPause.classList.add('hidden');
     screenGameover.classList.add('hidden');
     screenMenu.classList.remove('hidden');
