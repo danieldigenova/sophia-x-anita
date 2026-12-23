@@ -274,6 +274,34 @@ body {
   animation: popIn 0.3s ease-out;
 }
 
+.stage-picker {
+  display: inline-flex;
+  background: #efe4d4;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.stage-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, transform 0.12s;
+}
+
+.stage-btn.active {
+  background: linear-gradient(180deg, #ee8c4c 0%, #d96926 100%);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(217, 105, 38, 0.28);
+}
+
 .title-badge {
   display: inline-block;
   background: #ffebd2;
@@ -789,8 +817,16 @@ body {
     border-width: 2px;
     border-radius: 14px;
   }
+  .stage-picker {
+    margin-bottom: 3px;
+    padding: 3px;
+  }
+  .stage-btn {
+    padding: 4px 12px;
+    font-size: 0.78rem;
+  }
   .menu-panel {
-    padding: 10px 14px;
+    padding: 8px 14px 10px;
     max-width: 680px;
   }
   .cat-picker {

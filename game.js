@@ -1,5 +1,5 @@
-// Sophia Loren × Anita — Pega-Pega Felino!
-// Main Game Engine, Real Living Room Arena, Lady on Bed & Wet Food Saucers, AI & Loop
+// Sophia Loren × Anita (Fase 1: A Sala) & Banguela × Aspirador Robô (Fase 2: A Cozinha)
+// Multi-Stage Pega-Pega Engine, Interactive Props, AI & Loop
 
 (function () {
   const canvas = document.getElementById('game-canvas');
@@ -15,109 +15,251 @@
   const touchLeft = document.getElementById('touch-left');
   const touchRight = document.getElementById('touch-right');
 
+  const hudP1 = document.getElementById('hud-p1');
+  const hudP2 = document.getElementById('hud-p2');
+  const hudNameP1 = document.getElementById('hud-name-p1');
+  const hudNameP2 = document.getElementById('hud-name-p2');
+  const badgeP1 = document.getElementById('badge-p1');
+  const badgeP2 = document.getElementById('badge-p2');
+  const scoreP1El = document.getElementById('score-p1');
+  const scoreP2El = document.getElementById('score-p2');
+  const dashP1El = document.getElementById('dash-p1');
+  const dashP2El = document.getElementById('dash-p2');
+  const timerEl = document.getElementById('timer-display');
+  const statusEl = document.getElementById('hud-status');
+
+  const portraitP1Ctx = document.getElementById('portrait-p1').getContext('2d');
+  const portraitP2Ctx = document.getElementById('portrait-p2').getContext('2d');
+  const hudAvatarP1Ctx = document.getElementById('hud-avatar-p1').getContext('2d');
+  const hudAvatarP2Ctx = document.getElementById('hud-avatar-p2').getContext('2d');
+  const winnerPortraitCtx = document.getElementById('winner-portrait').getContext('2d');
+
   function setTouchControlsVisible(visible) {
     touchLeft.classList.toggle('hidden', !visible);
     touchRight.classList.toggle('hidden', !visible);
   }
 
-  const hudSophia = document.getElementById('hud-sophia');
-  const hudAnita = document.getElementById('hud-anita');
-  const badgeSophia = document.getElementById('badge-sophia');
-  const badgeAnita = document.getElementById('badge-anita');
-  const scoreSophiaEl = document.getElementById('score-sophia');
-  const scoreAnitaEl = document.getElementById('score-anita');
-  const dashSophiaEl = document.getElementById('dash-sophia');
-  const dashAnitaEl = document.getElementById('dash-anita');
-  const timerEl = document.getElementById('timer-display');
-  const statusEl = document.getElementById('hud-status');
+  // ==================== FLOOR PATTERNS ====================
+  let salaFloorPattern = null;
+  let cozinhaFloorPattern = null;
 
-  const portraitSophiaCtx = document.getElementById('portrait-sophia').getContext('2d');
-  const portraitAnitaCtx = document.getElementById('portrait-anita').getContext('2d');
-  const hudAvatarSophiaCtx = document.getElementById('hud-avatar-sophia').getContext('2d');
-  const hudAvatarAnitaCtx = document.getElementById('hud-avatar-anita').getContext('2d');
-  const winnerPortraitCtx = document.getElementById('winner-portrait').getContext('2d');
+  function buildFloorPatterns() {
+    // 1. Stage 1: Vintage Brazilian floral terracotta ceramic tiles
+    const s1 = 76;
+    const off1 = document.createElement('canvas');
+    off1.width = s1;
+    off1.height = s1;
+    const o1 = off1.getContext('2d');
+    const c = s1 / 2;
 
-  // Pre-rendered vintage Brazilian floral tile pattern matching the user's living room!
-  let floorPattern = null;
-  function buildTilePattern() {
-    const size = 76;
-    const off = document.createElement('canvas');
-    off.width = size;
-    off.height = size;
-    const octx = off.getContext('2d');
-    const c = size / 2;
+    o1.fillStyle = '#c88d5c';
+    o1.fillRect(0, 0, s1, s1);
+    o1.fillStyle = '#d39a69';
+    o1.fillRect(2, 2, s1 - 4, s1 - 4);
 
-    // Warm terracotta/ochre ceramic base
-    octx.fillStyle = '#c88d5c';
-    octx.fillRect(0, 0, size, size);
-
-    // Subtle tile inner glaze highlight
-    octx.fillStyle = '#d39a69';
-    octx.fillRect(2, 2, size - 4, size - 4);
-
-    // Corner decorative swirls (dark reddish-brown)
-    octx.fillStyle = '#6b3220';
-    for (const [cx, cy] of [[0, 0], [size, 0], [0, size], [size, size]]) {
-      octx.beginPath();
-      octx.arc(cx, cy, 13, 0, Math.PI * 2);
-      octx.fill();
-      octx.beginPath();
-      octx.arc(cx, cy, 7, 0, Math.PI * 2);
-      octx.fillStyle = '#e7c594';
-      octx.fill();
-      octx.fillStyle = '#6b3220';
+    o1.fillStyle = '#6b3220';
+    for (const [cx, cy] of [[0, 0], [s1, 0], [0, s1], [s1, s1]]) {
+      o1.beginPath();
+      o1.arc(cx, cy, 13, 0, Math.PI * 2);
+      o1.fill();
+      o1.beginPath();
+      o1.arc(cx, cy, 7, 0, Math.PI * 2);
+      o1.fillStyle = '#e7c594';
+      o1.fill();
+      o1.fillStyle = '#6b3220';
     }
 
-    // Outer cream medallion ring
-    octx.beginPath();
-    octx.arc(c, c, 27, 0, Math.PI * 2);
-    octx.fillStyle = '#e8c796';
-    octx.fill();
-    octx.lineWidth = 1.6;
-    octx.strokeStyle = '#733724';
-    octx.stroke();
+    o1.beginPath();
+    o1.arc(c, c, 27, 0, Math.PI * 2);
+    o1.fillStyle = '#e8c796';
+    o1.fill();
+    o1.lineWidth = 1.6;
+    o1.strokeStyle = '#733724';
+    o1.stroke();
 
-    // 8-petal floral rosette inside medallion
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
-      octx.save();
-      octx.translate(c, c);
-      octx.rotate(a);
-      octx.beginPath();
-      octx.ellipse(13, 0, 10, 5.2, 0, 0, Math.PI * 2);
-      octx.fillStyle = i % 2 === 0 ? '#5c281a' : '#854026';
-      octx.fill();
-      octx.beginPath();
-      octx.ellipse(14, 0, 4.5, 2, 0, 0, Math.PI * 2);
-      octx.fillStyle = '#d9a46c';
-      octx.fill();
-      octx.restore();
+      o1.save();
+      o1.translate(c, c);
+      o1.rotate(a);
+      o1.beginPath();
+      o1.ellipse(13, 0, 10, 5.2, 0, 0, Math.PI * 2);
+      o1.fillStyle = i % 2 === 0 ? '#5c281a' : '#854026';
+      o1.fill();
+      o1.beginPath();
+      o1.ellipse(14, 0, 4.5, 2, 0, 0, Math.PI * 2);
+      o1.fillStyle = '#d9a46c';
+      o1.fill();
+      o1.restore();
     }
 
-    // Medallion inner star center
-    octx.beginPath();
-    octx.arc(c, c, 7.5, 0, Math.PI * 2);
-    octx.fillStyle = '#f0d4a4';
-    octx.fill();
-    octx.beginPath();
-    octx.arc(c, c, 3.8, 0, Math.PI * 2);
-    octx.fillStyle = '#5c281a';
-    octx.fill();
+    o1.beginPath();
+    o1.arc(c, c, 7.5, 0, Math.PI * 2);
+    o1.fillStyle = '#f0d4a4';
+    o1.fill();
+    o1.beginPath();
+    o1.arc(c, c, 3.8, 0, Math.PI * 2);
+    o1.fillStyle = '#5c281a';
+    o1.fill();
 
-    // Grout lines
-    octx.strokeStyle = 'rgba(92, 52, 28, 0.45)';
-    octx.lineWidth = 2;
-    octx.strokeRect(0, 0, size, size);
+    o1.strokeStyle = 'rgba(92, 52, 28, 0.45)';
+    o1.lineWidth = 2;
+    o1.strokeRect(0, 0, s1, s1);
+    salaFloorPattern = ctx.createPattern(off1, 'repeat');
 
-    floorPattern = ctx.createPattern(off, 'repeat');
+    // 2. Stage 2: Clean glossy white kitchen floor tiles ("O piso é branco")
+    const s2 = 64;
+    const off2 = document.createElement('canvas');
+    off2.width = s2;
+    off2.height = s2;
+    const o2 = off2.getContext('2d');
+
+    o2.fillStyle = '#f8f9fb';
+    o2.fillRect(0, 0, s2, s2);
+    // Subtle glossy ceramic tile highlight
+    const g2 = o2.createLinearGradient(0, 0, s2, s2);
+    g2.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    g2.addColorStop(1, 'rgba(232, 238, 244, 0.6)');
+    o2.fillStyle = g2;
+    o2.fillRect(2, 2, s2 - 4, s2 - 4);
+    // Crisp soft-grey tile grout
+    o2.strokeStyle = '#d8dfe8';
+    o2.lineWidth = 2;
+    o2.strokeRect(0, 0, s2, s2);
+    cozinhaFloorPattern = ctx.createPattern(off2, 'repeat');
   }
-  buildTilePattern();
+  buildFloorPatterns();
+
+  // ==================== STAGE & CHARACTER CONFIG ====================
+  const CHAR_SPECS = {
+    sophia: {
+      id: 'sophia',
+      name: 'Sophia Loren',
+      coat: 'Tricolor • Elegante & Fofinha',
+      stat1: 82,
+      stat2Label: 'Bote / Pulo',
+      stat2: 96,
+      stat2Class: 'warm',
+      perk: '✨ Pulo poderoso com maior alcance!',
+      winSub: 'A rainha tricolor dominou a sala!',
+      baseSpeed: 238,
+      dashSpeed: 540,
+      dashDuration: 0.24,
+      dashCooldown: 2.35,
+      grabRadius: 45,
+      radius: 21,
+      voice: 'cat_low',
+    },
+    anita: {
+      id: 'anita',
+      name: 'Anita',
+      coat: 'Frajola • Ligeira & Sapeca',
+      stat1: 96,
+      stat2Label: 'Recarga',
+      stat2: 94,
+      stat2Class: 'mint',
+      perk: '⚡ Mais rápida e recarrega o pulo voando!',
+      winSub: 'A frajola mais veloz da casa deu um show!',
+      baseSpeed: 258,
+      dashSpeed: 515,
+      dashDuration: 0.21,
+      dashCooldown: 1.75,
+      grabRadius: 40,
+      radius: 19,
+      voice: 'cat_high',
+    },
+    banguela: {
+      id: 'banguela',
+      name: 'Banguela',
+      coat: 'Todo Preto & Gordinho • Fofão!',
+      stat1: 80,
+      stat2Label: 'Bote Pesado',
+      stat2: 98,
+      stat2Class: 'warm',
+      perk: '🐾 Bote pesadão com super alcance!',
+      winSub: 'O gatinho preto mais fofão mandou na cozinha!',
+      baseSpeed: 235,
+      dashSpeed: 548,
+      dashDuration: 0.24,
+      dashCooldown: 2.3,
+      grabRadius: 46,
+      radius: 22,
+      voice: 'cat_low',
+    },
+    robo: {
+      id: 'robo',
+      name: 'Aspirador Robô',
+      coat: 'Robô Limpador • Turbo Silencioso',
+      stat1: 95,
+      stat2Label: 'Recarga',
+      stat2: 96,
+      stat2Class: 'mint',
+      perk: '🤖 Recarrega o turbo rápido e desliza liso!',
+      winSub: 'Bip-bop! O aspirador robô varreu a concorrência!',
+      baseSpeed: 256,
+      dashSpeed: 520,
+      dashDuration: 0.21,
+      dashCooldown: 1.72,
+      grabRadius: 41,
+      radius: 21,
+      voice: 'robot',
+    },
+  };
+
+  const STAGES = {
+    sala: {
+      id: 'sala',
+      titleHtml: 'Sophia Loren <span>×</span> Anita',
+      subtitle: 'Um pega-pega caótico pela sala de casa! Escolha sua gata e mostre quem manda no sofá.',
+      tip1: '🛏️ <strong>Cama:</strong> Suba na senhora para ela colocar <em>ração úmida</em> em 2 pires!',
+      tip2: '🐟 <strong>Brinquedo Peixe:</strong> Pegue o peixinho de pelúcia para brincar e ganhar pontos!',
+      chars: ['sophia', 'anita'],
+      spawns: [{ x: 265, y: 290 }, { x: 665, y: 410 }],
+      bed: { x: 300, y: 42, w: 355, h: 122 },
+      obstacles: [
+        { id: 'leather_sofa', type: 'leather_sofa', x: 28, y: 112, w: 146, h: 215 },
+        { id: 'plaid_chair', type: 'plaid_chair', x: 28, y: 386, w: 126, h: 162 },
+        { id: 'wood_cabinet', type: 'wood_cabinet', x: 790, y: 122, w: 122, h: 214 },
+      ],
+      turboPad: { kind: 'fountain', x: 842, y: 468, r: 28 },
+      cardboardBox: { x: 380, y: 492, w: 68, h: 56 },
+      toyStart: { kind: 'fish', x: 278, y: 432 },
+      yarnStart: { x: 505, y: 380 },
+    },
+    cozinha: {
+      id: 'cozinha',
+      titleHtml: 'Banguela <span>×</span> Aspirador Robô',
+      subtitle: 'Correria na cozinha de piso branco! Desvie do balcão e da mesa e pegue o ratinho de brinquedo.',
+      tip1: '🍳 <strong>Cozinha:</strong> Corra entre a geladeira, fogão, pia, balcão e a mesa de 4 cadeiras!',
+      tip2: '🐭 <strong>Ratinho de Brinquedo:</strong> Pegue o ratinho para brincar e ganhar pontos (pule para soltar)!',
+      chars: ['banguela', 'robo'],
+      spawns: [{ x: 260, y: 185 }, { x: 700, y: 455 }],
+      bed: null,
+      obstacles: [
+        // Top-left fridge ("geladeira no canto superior esquerdo")
+        { id: 'fridge', type: 'fridge', x: 30, y: 44, w: 124, h: 114 },
+        // Top-right stove against upper wall ("no canto superior direito é o fogao encostado na parte de cima")
+        { id: 'stove', type: 'stove', x: 616, y: 44, w: 146, h: 98 },
+        // Right side sink & kitchen cabinets ("e na direita a pia e armarios de cozinha")
+        { id: 'kitchen_sink', type: 'kitchen_sink', x: 816, y: 44, w: 114, h: 266 },
+        // Divider counter separating upper kitchen & lower dining room ("divisória que é um balcao")
+        { id: 'counter', type: 'counter', x: 168, y: 248, w: 506, h: 52 },
+        // Dining table with 4 chairs after the counter ("após esse balcao tem uma mesa de 4 cadeira")
+        { id: 'dining_table', type: 'dining_table', x: 344, y: 392, w: 236, h: 118 },
+      ],
+      turboPad: { kind: 'dock', x: 866, y: 468, r: 28 },
+      cardboardBox: { x: 74, y: 486, w: 68, h: 56 },
+      toyStart: { kind: 'mouse', x: 420, y: 185 },
+      yarnStart: { x: 700, y: 348 },
+    },
+  };
 
   // Game settings
-  let selectedCat = 'sophia';
+  let currentStageId = 'sala';
+  let selectedSlot = 0; // 0 or 1 within current stage
   let gameMode = '1p'; // '1p' or '2p'
-  let difficulty = 'normal'; // 'easy' | 'normal' | 'hard'
-  let state = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+  let difficulty = 'normal';
+  let state = 'menu';
 
   const MATCH_DURATION = 90;
   let timeLeft = MATCH_DURATION;
@@ -131,72 +273,95 @@
   const keys = {};
   const touchInput = { x: 0, y: 0, dash: false };
 
-  // Real Living Room Layout (matching the photo!)
-  // Walkable Bed against the back wall
-  const BED = { x: 300, y: 42, w: 355, h: 122 };
-
-  // Solid Furniture Obstacles
-  const OBSTACLES = [
-    { id: 'leather_sofa', type: 'leather_sofa', x: 28, y: 112, w: 146, h: 215 },
-    { id: 'plaid_chair', type: 'plaid_chair', x: 28, y: 386, w: 126, h: 162 },
-    { id: 'wood_cabinet', type: 'wood_cabinet', x: 790, y: 122, w: 122, h: 214 },
-  ];
-
-  // Interactive Props in the Real Room
-  const FOUNTAIN = { x: 842, y: 468, r: 28 }; // Mint-blue cat water fountain with yellow daisy!
-  const CARDBOARD_BOX = { x: 380, y: 492, w: 68, h: 56 };
-
-  // Entities
+  // Dynamic match entities
   let cats = [];
   let lady = null;
-  let saucers = []; // The two wet-food saucers placed on the floor!
+  let saucers = [];
   let yarn = null;
-  let fishToy = null; // Plush flopping fish toy!
+  let playToy = null; // Plush fish (Stage 1) OR Toy mouse (Stage 2)!
   let powerups = [];
   let laserDot = null;
   let particles = [];
   let pawPrints = [];
   let floatingTexts = [];
   let speechBubbles = [];
-  let matchStats = { tags: 0, yarnBonks: 0, wetFoodServed: 0, wetFoodEaten: 0, fishPlays: 0, treatsEaten: 0 };
+  let matchStats = { tags: 0, yarnBonks: 0, wetFoodServed: 0, wetFoodEaten: 0, toyPlays: 0, treatsEaten: 0 };
 
-  const CAT_SPECS = {
-    sophia: {
-      id: 'sophia',
-      name: 'Sophia Loren',
-      baseSpeed: 238,
-      dashSpeed: 540,
-      dashDuration: 0.24,
-      dashCooldown: 2.35,
-      grabRadius: 45,
-      radius: 21,
-      highMeow: false,
-    },
-    anita: {
-      id: 'anita',
-      name: 'Anita',
-      baseSpeed: 258,
-      dashSpeed: 515,
-      dashDuration: 0.21,
-      dashCooldown: 1.75,
-      grabRadius: 40,
-      radius: 19,
-      highMeow: true,
-    },
-  };
+  function getStage() {
+    return STAGES[currentStageId];
+  }
 
-  const CHASE_LINES = ['Te pego!', 'Vem cá!', 'Miauuu!', 'Não foge!', 'Quase peguei!'];
-  const RUN_LINES = ['Haha, errou!', 'Vem pegar!', 'Nããão!', 'Olha o olé!', 'Zooooom!'];
+  function playCharVoice(charSpec) {
+    if (charSpec.voice === 'robot') GameAudio.playRobotBeep();
+    else GameAudio.playMeow(charSpec.voice === 'cat_high');
+  }
 
-  function createCat(id, x, y, isIt, isAI, controlLabel) {
-    const spec = CAT_SPECS[id];
+  function getBanter(actor, chasing) {
+    if (actor.id === 'robo') {
+      const chase = ['Bip-bop! Te peguei!', 'Modo Turbo! 🤖', 'Banguela detectado!', 'Aspirando tudo!'];
+      const run = ['Desviando! Bip!', 'Recarregando! ⚡', 'Sensor ativado!', 'Nããão, meu fio!'];
+      const pool = chasing ? chase : run;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (actor.id === 'banguela') {
+      const chase = ['Miauuu! 🖤', 'Vem cá, robô!', 'Bote do gordinho!', 'Vou desligar você!'];
+      const run = ['Sai, aspirador! 🙀', 'Socorro, tá me seguindo!', 'Olha o olé!', 'Zooooom!'];
+      const pool = chasing ? chase : run;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    const chase = ['Te pego!', 'Vem cá!', 'Miauuu!', 'Não foge!', 'Quase peguei!'];
+    const run = ['Haha, errou!', 'Vem pegar!', 'Nããão!', 'Olha o olé!', 'Zooooom!'];
+    const pool = chasing ? chase : run;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function syncMenuUI() {
+    const stage = getStage();
+    const c1 = CHAR_SPECS[stage.chars[0]];
+    const c2 = CHAR_SPECS[stage.chars[1]];
+
+    document.getElementById('menu-title').innerHTML = stage.titleHtml;
+    document.getElementById('menu-subtitle').textContent = stage.subtitle;
+    document.getElementById('stage-tip-1').innerHTML = stage.tip1;
+    document.getElementById('stage-tip-2').innerHTML = stage.tip2;
+
+    // Card 1
+    document.getElementById('card-name-p1').textContent = c1.name;
+    document.getElementById('card-coat-p1').textContent = c1.coat;
+    document.getElementById('stat1-p1').style.width = `${c1.stat1}%`;
+    document.getElementById('stat2-label-p1').textContent = c1.stat2Label;
+    document.getElementById('stat2-p1').style.width = `${c1.stat2}%`;
+    document.getElementById('stat2-p1').className = `stat-fill ${c1.stat2Class}`;
+    document.getElementById('card-perk-p1').textContent = c1.perk;
+
+    // Card 2
+    document.getElementById('card-name-p2').textContent = c2.name;
+    document.getElementById('card-coat-p2').textContent = c2.coat;
+    document.getElementById('stat1-p2').style.width = `${c2.stat1}%`;
+    document.getElementById('stat2-label-p2').textContent = c2.stat2Label;
+    document.getElementById('stat2-p2').style.width = `${c2.stat2}%`;
+    document.getElementById('stat2-p2').className = `stat-fill ${c2.stat2Class}`;
+    document.getElementById('card-perk-p2').textContent = c2.perk;
+
+    // HUD & Final score labels
+    hudNameP1.textContent = c1.name;
+    hudNameP2.textContent = c2.name;
+    document.getElementById('final-label-p1').textContent = c1.name;
+    document.getElementById('final-label-p2').textContent = c2.name;
+
+    // Update preview background to match selected stage!
+    resetMatch();
+  }
+
+  function createActor(id, x, y, isIt, isAI, controlLabel) {
+    const spec = CHAR_SPECS[id];
     return {
       ...spec,
       x,
       y,
       vx: 0,
       vy: 0,
-      angle: id === 'sophia' ? 0 : Math.PI,
+      angle: 0,
       isIt,
       isAI,
       controlLabel,
@@ -210,8 +375,8 @@
       turboTimer: 0,
       hiddenTimer: 0,
       boxCooldown: 0,
-      fountainCooldown: 0,
-      fishPlayTimer: 0,
+      turboPadCooldown: 0,
+      toyPlayTimer: 0,
       pawTimer: 0,
       bubbleCooldown: 1.5,
       aiWanderAngle: Math.random() * Math.PI * 2,
@@ -228,7 +393,7 @@
       serveY: 244,
       x: 432,
       y: 102,
-      state: 'sleeping', // 'sleeping' | 'waking' | 'walking_to_plates' | 'serving' | 'walking_back'
+      state: 'sleeping',
       stateTimer: 0,
       cooldown: 0,
       carryingFood: false,
@@ -237,6 +402,7 @@
   }
 
   function resetMatch() {
+    const stage = getStage();
     timeLeft = MATCH_DURATION;
     tagCooldown = 0.8;
     powerupSpawnTimer = 3.5;
@@ -248,25 +414,28 @@
     pawPrints = [];
     floatingTexts = [];
     speechBubbles = [];
-    matchStats = { tags: 0, yarnBonks: 0, wetFoodServed: 0, wetFoodEaten: 0, fishPlays: 0, treatsEaten: 0 };
+    matchStats = { tags: 0, yarnBonks: 0, wetFoodServed: 0, wetFoodEaten: 0, toyPlays: 0, treatsEaten: 0 };
 
-    lady = createLady();
+    lady = stage.bed ? createLady() : null;
 
-    const sophiaIsIt = selectedCat !== 'sophia';
-    const anitaIsIt = !sophiaIsIt;
-    const sophiaAI = gameMode === '1p' && selectedCat !== 'sophia';
-    const anitaAI = gameMode === '1p' && selectedCat !== 'anita';
-    const sophiaLabel = gameMode === '2p' ? 'WASD' : (sophiaAI ? 'IA' : 'Você');
-    const anitaLabel = gameMode === '2p' ? 'Setas' : (anitaAI ? 'IA' : 'Você');
+    const id0 = stage.chars[0];
+    const id1 = stage.chars[1];
+    const p0IsIt = selectedSlot !== 0;
+    const p1IsIt = !p0IsIt;
+    const p0AI = gameMode === '1p' && selectedSlot !== 0;
+    const p1AI = gameMode === '1p' && selectedSlot !== 1;
+    const p0Label = gameMode === '2p' ? 'WASD' : (p0AI ? 'IA' : 'Você');
+    const p1Label = gameMode === '2p' ? 'Setas' : (p1AI ? 'IA' : 'Você');
 
     cats = [
-      createCat('sophia', 265, 290, sophiaIsIt, sophiaAI, sophiaLabel),
-      createCat('anita', 665, 410, anitaIsIt, anitaAI, anitaLabel),
+      createActor(id0, stage.spawns[0].x, stage.spawns[0].y, p0IsIt, p0AI, p0Label),
+      createActor(id1, stage.spawns[1].x, stage.spawns[1].y, p1IsIt, p1AI, p1Label),
     ];
+    cats[1].angle = Math.PI;
 
     yarn = {
-      x: 505,
-      y: 380,
+      x: stage.yarnStart.x,
+      y: stage.yarnStart.y,
       vx: 0,
       vy: 0,
       r: 14,
@@ -275,9 +444,10 @@
       kickGrace: 0,
     };
 
-    fishToy = {
-      x: 278,
-      y: 432,
+    playToy = {
+      kind: stage.toyStart.kind, // 'fish' in Sala, 'mouse' in Cozinha!
+      x: stage.toyStart.x,
+      y: stage.toyStart.y,
       vx: 0,
       vy: 0,
       r: 17,
@@ -292,8 +462,8 @@
     const chaser = cats.find((c) => c.isIt);
     const runner = cats.find((c) => !c.isIt);
     setStatus(`${chaser.name} está pegando! Corra, ${runner.name}!`);
-    say(chaser, 'Vou te pegar! 🐾', 2.2);
-    say(runner, 'Tenta a sorte! 💨', 2.2);
+    say(chaser, chaser.id === 'robo' ? 'Bip-bop! Vou te pegar! 🤖' : 'Vou te pegar! 🐾', 2.2);
+    say(runner, runner.id === 'robo' ? 'Modo fuga ativado! 💨' : 'Tenta a sorte! 💨', 2.2);
     updateHUD();
   }
 
@@ -351,30 +521,37 @@
     cat.dashDirY = dy;
     cat.angle = Math.atan2(dy, dx);
     cat.hiddenTimer = 0;
-    if (cat.fishPlayTimer > 0 && fishToy && fishToy.holderId === cat.id) {
-      releaseFishToy(cat, false);
+    if (cat.toyPlayTimer > 0 && playToy && playToy.holderId === cat.id) {
+      releasePlayToy(cat, false);
     }
-    GameAudio.playDash();
-    spawnParticles(cat.x, cat.y + 8, '#fff2d9', 10, 110);
+    if (cat.id === 'robo') GameAudio.playRobotBeep();
+    else GameAudio.playDash();
+    spawnParticles(cat.x, cat.y + 8, cat.id === 'robo' ? '#7ef2f6' : '#fff2d9', 10, 110);
   }
 
-  function releaseFishToy(cat, finishedNaturally) {
-    if (!fishToy || fishToy.holderId !== cat.id) return;
+  function releasePlayToy(cat, finishedNaturally) {
+    if (!playToy || playToy.holderId !== cat.id) return;
     const tossAngle = cat.angle + (Math.random() - 0.5) * 0.9;
-    fishToy.holderId = null;
-    fishToy.lastHolderId = cat.id;
-    fishToy.cooldown = 4.5;
-    fishToy.playTimer = 0;
-    fishToy.vx = Math.cos(tossAngle) * 240;
-    fishToy.vy = Math.sin(tossAngle) * 240;
-    cat.fishPlayTimer = 0;
+    playToy.holderId = null;
+    playToy.lastHolderId = cat.id;
+    playToy.cooldown = 4.5;
+    playToy.playTimer = 0;
+    playToy.vx = Math.cos(tossAngle) * 240;
+    playToy.vy = Math.sin(tossAngle) * 240;
+    cat.toyPlayTimer = 0;
     if (finishedNaturally) {
       cat.score += 25;
       cat.dashReady = 0;
       cat.turboTimer = 1.5;
-      GameAudio.playFishSqueak();
-      addFloatingText(cat.x, cat.y - 26, '+25 Peixinho Feliz! 🐟', '#5ce1e6');
-      spawnParticles(fishToy.x, fishToy.y, '#ff9f43', 14, 150);
+      if (playToy.kind === 'mouse') {
+        GameAudio.playMouseSqueak();
+        addFloatingText(cat.x, cat.y - 26, '+25 Ratinho Feliz! 🐭', '#ff9ecd');
+        spawnParticles(playToy.x, playToy.y, '#ff9ecd', 14, 150);
+      } else {
+        GameAudio.playFishSqueak();
+        addFloatingText(cat.x, cat.y - 26, '+25 Peixinho Feliz! 🐟', '#5ce1e6');
+        spawnParticles(playToy.x, playToy.y, '#ff9f43', 14, 150);
+      }
     }
   }
 
@@ -405,7 +582,7 @@
   function keepInsideWalls(entity, bounce = false) {
     const r = entity.radius || entity.r;
     const padX = 28;
-    const padTop = 44; // Back wall with mirror
+    const padTop = 44;
     const padBot = 24;
     if (entity.x - r < padX) {
       entity.x = padX + r;
@@ -423,20 +600,20 @@
     }
   }
 
-  // Update the Lady on the Bed & Wet Food Serving Routine!
+  // Stage 1 only: Lady on the Bed & Wet Food Serving Routine
   function updateLady(dt) {
-    if (!lady) return;
+    const bed = getStage().bed;
+    if (!lady || !bed) return;
     if (lady.cooldown > 0) lady.cooldown = Math.max(0, lady.cooldown - dt);
 
     if (lady.state === 'sleeping') {
-      // Check if either cat climbed onto the bed on top of her!
       if (lady.cooldown <= 0) {
         for (const cat of cats) {
           const onBed =
-            cat.x > BED.x + 12 &&
-            cat.x < BED.x + BED.w - 12 &&
-            cat.y > BED.y + 8 &&
-            cat.y < BED.y + BED.h - 4;
+            cat.x > bed.x + 12 &&
+            cat.x < bed.x + bed.w - 12 &&
+            cat.y > bed.y + 8 &&
+            cat.y < bed.y + bed.h - 4;
           const nearHer = Math.hypot(cat.x - (lady.x + 18), cat.y - lady.y) < 76;
           if (onBed && nearHer) {
             lady.state = 'waking';
@@ -444,7 +621,7 @@
             lady.wokenBy = cat;
             cat.score += 15;
             GameAudio.playWakeUp();
-            GameAudio.playMeow(cat.highMeow);
+            playCharVoice(cat);
             const wakeLines = [
               `Ai! ${cat.name}, sai de cima! 😅`,
               `Eita, ${cat.name}! Já vou pôr sachê! 🥫`,
@@ -464,7 +641,6 @@
       if (lady.stateTimer <= 0) {
         lady.state = 'walking_to_plates';
         lady.carryingFood = true;
-        // Start stepping off the bed
         lady.x = 468;
         lady.y = 148;
       }
@@ -486,7 +662,6 @@
     } else if (lady.state === 'serving') {
       lady.stateTimer -= dt;
       if (lady.stateTimer <= 0) {
-        // Place TWO saucers of wet cat food side-by-side on the tiled floor!
         saucers = [
           { x: lady.serveX - 36, y: lady.serveY + 34, r: 19, full: true, fadeTimer: 0 },
           { x: lady.serveX + 36, y: lady.serveY + 34, r: 19, full: true, fadeTimer: 0 },
@@ -497,7 +672,6 @@
         spawnParticles(lady.serveX + 36, lady.serveY + 34, '#f6c270', 10, 100);
         addFloatingText(lady.serveX, lady.serveY + 10, '🍽️ Ração úmida nos 2 pires!', '#fff2d6');
         setStatus('Ração úmida servida nos 2 pires! 🥫');
-
         lady.carryingFood = false;
         lady.state = 'walking_back';
       }
@@ -518,7 +692,6 @@
       }
     }
 
-    // Fade empty saucers after being eaten
     for (let i = saucers.length - 1; i >= 0; i--) {
       if (!saucers[i].full) {
         saucers[i].fadeTimer -= dt;
@@ -527,14 +700,13 @@
     }
   }
 
-  // Smart & expressive Cat AI
   function getAIInput(cat, other, dt) {
+    const stage = getStage();
     const diffMul = difficulty === 'easy' ? 0.78 : difficulty === 'hard' ? 1.04 : 0.92;
     let tx = 0;
     let ty = 0;
     let wantDash = false;
 
-    // 1) Laser dot distraction!
     if (laserDot && laserDot.ownerId !== cat.id) {
       const dx = laserDot.x - cat.x;
       const dy = laserDot.y - cat.y;
@@ -546,7 +718,6 @@
       };
     }
 
-    // 2) Full wet-food saucers on the floor are irresistible to cats!
     let bestSaucer = null;
     let bestSDist = 290;
     for (const s of saucers) {
@@ -558,7 +729,6 @@
       }
     }
 
-    // 3) If opponent is hiding in the box, wander confused!
     if (cat.isIt && other.hiddenTimer > 0 && !bestSaucer) {
       cat.aiWanderTimer -= dt;
       if (cat.aiWanderTimer <= 0) {
@@ -576,7 +746,6 @@
     const dyToOther = other.y - cat.y;
     const distToOther = Math.hypot(dxToOther, dyToOther) || 1;
 
-    // Nearby power-ups
     let bestPowerup = null;
     let bestPDist = 220;
     for (const p of powerups) {
@@ -591,16 +760,15 @@
       tx = bestSaucer.x - cat.x;
       ty = bestSaucer.y - cat.y;
     } else if (
-      fishToy &&
-      !fishToy.holderId &&
-      (fishToy.cooldown <= 0 || fishToy.lastHolderId !== cat.id) &&
-      Math.hypot(fishToy.x - cat.x, fishToy.y - cat.y) < 135 &&
+      playToy &&
+      !playToy.holderId &&
+      (playToy.cooldown <= 0 || playToy.lastHolderId !== cat.id) &&
+      Math.hypot(playToy.x - cat.x, playToy.y - cat.y) < 135 &&
       distToOther > 160 &&
       !cat.isIt
     ) {
-      // Playful AI gets tempted by the plush fish toy!
-      tx = fishToy.x - cat.x;
-      ty = fishToy.y - cat.y;
+      tx = playToy.x - cat.x;
+      ty = playToy.y - cat.y;
     } else if (cat.isIt) {
       if (bestPowerup && bestPDist < 120 && distToOther > 170) {
         tx = bestPowerup.x - cat.x;
@@ -621,13 +789,13 @@
         tx = -dxToOther / distToOther;
         ty = -dyToOther / distToOther;
 
-        const margin = 135;
+        const margin = 125;
         if (cat.x < margin) tx += ((margin - cat.x) / margin) * 1.4;
         if (cat.x > W - margin) tx -= ((cat.x - (W - margin)) / margin) * 1.4;
         if (cat.y < margin) ty += ((margin - cat.y) / margin) * 1.4;
         if (cat.y > H - margin) ty -= ((cat.y - (H - margin)) / margin) * 1.4;
 
-        tx += Math.cos(globalTime * 2.1 + (cat.id === 'anita' ? 2 : 0)) * 0.28;
+        tx += Math.cos(globalTime * 2.1 + (cat.id === stage.chars[1] ? 2 : 0)) * 0.28;
         ty += Math.sin(globalTime * 1.9) * 0.28;
 
         if (distToOther < 130 && cat.dashReady <= 0) {
@@ -636,17 +804,19 @@
       }
     }
 
-    // Obstacle avoidance whisker
-    for (const ob of OBSTACLES) {
-      const cx = ob.x + ob.w / 2;
-      const cy = ob.y + ob.h / 2;
-      const ox = cat.x - cx;
-      const oy = cat.y - cy;
+    // Smooth obstacle steering around counters, table, fridge, sofa, etc.
+    for (const ob of stage.obstacles) {
+      const closestX = Math.max(ob.x, Math.min(cat.x, ob.x + ob.w));
+      const closestY = Math.max(ob.y, Math.min(cat.y, ob.y + ob.h));
+      const ox = cat.x - closestX;
+      const oy = cat.y - closestY;
       const dist = Math.hypot(ox, oy) || 1;
-      const avoidR = Math.max(ob.w, ob.h) * 0.58 + 26;
-      if (dist < avoidR) {
-        tx += (ox / dist) * 1.35;
-        ty += (oy / dist) * 1.35;
+      if (dist < 44) {
+        tx += (ox / dist) * 1.45;
+        ty += (oy / dist) * 1.45;
+        // Slight tangent slide so AI never stalls on wide counter
+        tx += (-oy / dist) * 0.4;
+        ty += (ox / dist) * 0.4;
       }
     }
 
@@ -658,7 +828,7 @@
     };
   }
 
-  function getPlayerInput(cat) {
+  function getPlayerInput(cat, slotIndex) {
     let ix = 0;
     let iy = 0;
     let dash = false;
@@ -679,7 +849,7 @@
         touchInput.dash = false;
       }
     } else {
-      if (cat.id === 'sophia') {
+      if (slotIndex === 0) {
         if (keys['KeyW']) iy -= 1;
         if (keys['KeyS']) iy += 1;
         if (keys['KeyA']) ix -= 1;
@@ -704,15 +874,16 @@
 
   function spawnPowerup() {
     if (powerups.length >= 2) return;
+    const stage = getStage();
     const kinds = ['catnip', 'treat', 'laser'];
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
 
-    for (let tries = 0; tries < 25; tries++) {
-      const px = 205 + Math.random() * (W - 410);
-      const py = 185 + Math.random() * (H - 255);
+    for (let tries = 0; tries < 30; tries++) {
+      const px = 110 + Math.random() * (W - 220);
+      const py = 140 + Math.random() * (H - 210);
       let blocked = false;
-      for (const ob of OBSTACLES) {
-        if (px > ob.x - 28 && px < ob.x + ob.w + 28 && py > ob.y - 28 && py < ob.y + ob.h + 28) {
+      for (const ob of stage.obstacles) {
+        if (px > ob.x - 30 && px < ob.x + ob.w + 30 && py > ob.y - 30 && py < ob.y + ob.h + 30) {
           blocked = true;
           break;
         }
@@ -735,6 +906,8 @@
     globalTime += dt;
     if (state !== 'playing') return;
 
+    const stage = getStage();
+
     timeLeft = Math.max(0, timeLeft - dt);
     if (timeLeft <= 0) {
       finishMatch();
@@ -754,15 +927,13 @@
       laserDot.timer -= dt;
       laserDot.x += Math.cos(globalTime * 4.5) * 140 * dt;
       laserDot.y += Math.sin(globalTime * 3.7) * 120 * dt;
-      laserDot.x = Math.max(185, Math.min(W - 185, laserDot.x));
-      laserDot.y = Math.max(175, Math.min(H - 70, laserDot.y));
+      laserDot.x = Math.max(165, Math.min(W - 165, laserDot.x));
+      laserDot.y = Math.max(155, Math.min(H - 70, laserDot.y));
       if (laserDot.timer <= 0) laserDot = null;
     }
 
-    // Update the lady on the bed & her wet-food routine
     updateLady(dt);
 
-    // Update cats
     for (let i = 0; i < cats.length; i++) {
       const cat = cats[i];
       const other = cats[1 - i];
@@ -772,7 +943,7 @@
       if (cat.stunTimer > 0) cat.stunTimer = Math.max(0, cat.stunTimer - dt);
       if (cat.catnipTimer > 0) cat.catnipTimer = Math.max(0, cat.catnipTimer - dt);
       if (cat.turboTimer > 0) cat.turboTimer = Math.max(0, cat.turboTimer - dt);
-      if (cat.fountainCooldown > 0) cat.fountainCooldown = Math.max(0, cat.fountainCooldown - dt);
+      if (cat.turboPadCooldown > 0) cat.turboPadCooldown = Math.max(0, cat.turboPadCooldown - dt);
       if (cat.boxCooldown > 0) cat.boxCooldown = Math.max(0, cat.boxCooldown - dt);
       if (cat.bubbleCooldown > 0) cat.bubbleCooldown = Math.max(0, cat.bubbleCooldown - dt);
 
@@ -784,7 +955,7 @@
         cat.vx *= 0.85;
         cat.vy *= 0.85;
       } else {
-        const input = cat.isAI ? getAIInput(cat, other, dt) : getPlayerInput(cat);
+        const input = cat.isAI ? getAIInput(cat, other, dt) : getPlayerInput(cat, i);
         if (input.dash) {
           triggerDash(cat, input.x, input.y);
         }
@@ -793,7 +964,7 @@
         if (cat.isIt) speedMul *= 1.05;
         if (cat.catnipTimer > 0) speedMul *= 1.36;
         if (cat.turboTimer > 0) speedMul *= 1.24;
-        if (cat.fishPlayTimer > 0) speedMul *= 0.24; // Distracted playing with plush fish!
+        if (cat.toyPlayTimer > 0) speedMul *= 0.24;
 
         if (cat.dashActive > 0) {
           cat.vx = cat.dashDirX * cat.dashSpeed * (cat.catnipTimer > 0 ? 1.15 : 1);
@@ -815,11 +986,11 @@
       cat.y += cat.vy * dt;
 
       keepInsideWalls(cat, false);
-      for (const ob of OBSTACLES) {
+      for (const ob of stage.obstacles) {
         resolveCircleRect(cat, ob, false);
       }
 
-      // Paw prints trail
+      // Trail (paw prints for cats, clean turquoise sparkle trail for Robot Vacuum!)
       const spd = Math.hypot(cat.vx, cat.vy);
       if (spd > 75 && cat.hiddenTimer <= 0) {
         cat.pawTimer -= dt;
@@ -828,17 +999,22 @@
             x: cat.x,
             y: cat.y + 12,
             angle: cat.angle,
-            life: 1.4,
+            life: 1.3,
+            isRobot: cat.id === 'robo',
             color:
               cat.catnipTimer > 0
                 ? `hsl(${(globalTime * 300) % 360}, 85%, 60%)`
+                : cat.id === 'robo'
+                ? 'rgba(56, 200, 216, 0.35)'
+                : currentStageId === 'cozinha'
+                ? 'rgba(40, 46, 56, 0.22)'
                 : 'rgba(65, 38, 20, 0.24)',
           });
           cat.pawTimer = cat.dashActive > 0 ? 0.05 : 0.14;
         }
       }
 
-      // Interactive: Eating Wet Food from the 2 Saucers!
+      // Stage 1: Eating Wet Food from the 2 Saucers
       for (const s of saucers) {
         if (s.full && Math.hypot(cat.x - s.x, cat.y - s.y) < cat.radius + s.r + 4) {
           s.full = false;
@@ -855,16 +1031,17 @@
         }
       }
 
-      // Interactive: Cardboard Box Stealth
+      // Cardboard Box Stealth
+      const box = stage.cardboardBox;
       const inBox =
-        cat.x > CARDBOARD_BOX.x &&
-        cat.x < CARDBOARD_BOX.x + CARDBOARD_BOX.w &&
-        cat.y > CARDBOARD_BOX.y &&
-        cat.y < CARDBOARD_BOX.y + CARDBOARD_BOX.h;
+        cat.x > box.x &&
+        cat.x < box.x + box.w &&
+        cat.y > box.y &&
+        cat.y < box.y + box.h;
       if (inBox && cat.boxCooldown <= 0 && !cat.isIt) {
         if (cat.hiddenTimer <= 0) {
           cat.hiddenTimer = 2.4;
-          say(cat, 'Ninguém me vê! 📦', 1.6);
+          say(cat, cat.id === 'robo' ? 'Modo furtivo! 📦' : 'Ninguém me vê! 📦', 1.6);
           spawnParticles(cat.x, cat.y, '#d6a468', 8, 90);
         }
       }
@@ -876,35 +1053,39 @@
         }
       }
 
-      // Interactive: Mint-Blue Daisy Water Fountain Refreshing Turbo!
-      if (
-        cat.fountainCooldown <= 0 &&
-        Math.hypot(cat.x - FOUNTAIN.x, cat.y - FOUNTAIN.y) < FOUNTAIN.r + cat.radius
-      ) {
+      // Interactive Turbo Pad (Water Fountain in Sala, Charging Dock in Cozinha!)
+      const pad = stage.turboPad;
+      if (cat.turboPadCooldown <= 0 && Math.hypot(cat.x - pad.x, cat.y - pad.y) < pad.r + cat.radius) {
         cat.turboTimer = 1.9;
-        cat.fountainCooldown = 4.5;
-        GameAudio.playPowerup('treat');
-        spawnParticles(FOUNTAIN.x, FOUNTAIN.y, '#88e3eb', 12, 120);
-        addFloatingText(FOUNTAIN.x - 16, FOUNTAIN.y - 24, 'Água fresquinha! 💧', '#7ee5f0');
+        cat.turboPadCooldown = 4.5;
+        if (pad.kind === 'dock') {
+          GameAudio.playRobotBeep();
+          spawnParticles(pad.x, pad.y, '#38c8d8', 12, 130);
+          addFloatingText(pad.x - 20, pad.y - 24, 'Carga Turbo! ⚡', '#38c8d8');
+        } else {
+          GameAudio.playPowerup('treat');
+          spawnParticles(pad.x, pad.y, '#88e3eb', 12, 120);
+          addFloatingText(pad.x - 16, pad.y - 24, 'Água fresquinha! 💧', '#7ee5f0');
+        }
       }
 
-      // Interactive: Power-ups pickup
+      // Power-ups pickup
       for (let pIdx = powerups.length - 1; pIdx >= 0; pIdx--) {
         const p = powerups[pIdx];
         if (Math.hypot(cat.x - p.x, cat.y - p.y) < cat.radius + p.r + 4) {
           if (p.kind === 'catnip') {
             cat.catnipTimer = 4.8;
             GameAudio.playPowerup('catnip');
-            say(cat, 'ZOOMIES!! 🌿✨', 1.9);
-            addFloatingText(p.x, p.y - 16, 'CATNIP! +Velocidade', '#6ee7b7');
+            say(cat, cat.id === 'robo' ? 'OVERCLOCK!! ⚡✨' : 'ZOOMIES!! 🌿✨', 1.9);
+            addFloatingText(p.x, p.y - 16, cat.id === 'robo' ? 'TURBO MAX! ⚡' : 'CATNIP! +Velocidade', '#4ea885');
             spawnParticles(p.x, p.y, '#6ee7b7', 18, 170);
           } else if (p.kind === 'treat') {
             cat.score += 35;
             cat.dashReady = 0;
             matchStats.treatsEaten++;
             GameAudio.playPowerup('treat');
-            say(cat, 'Delícia! 🐟', 1.5);
-            addFloatingText(p.x, p.y - 16, '+35 Petisco!', '#ffd27a');
+            say(cat, cat.id === 'robo' ? 'Bateria 100%! 🔋' : 'Delícia! 🐟', 1.5);
+            addFloatingText(p.x, p.y - 16, '+35 Bônus!', '#f2994a');
             spawnParticles(p.x, p.y, '#f6b93b', 14, 140);
           } else if (p.kind === 'laser') {
             laserDot = {
@@ -915,7 +1096,7 @@
             };
             GameAudio.playPowerup('laser');
             say(cat, 'Olha o laser! 🔴', 1.6);
-            addFloatingText(p.x, p.y - 16, 'Laser Ativado! 🔴', '#ff8585');
+            addFloatingText(p.x, p.y - 16, 'Laser Ativado! 🔴', '#ff6b6b');
             spawnParticles(p.x, p.y, '#ff6b6b', 14, 140);
           }
           powerups.splice(pIdx, 1);
@@ -938,7 +1119,7 @@
       yarn.rot += Math.hypot(yarn.vx, yarn.vy) * dt * 0.05;
 
       keepInsideWalls(yarn, true);
-      for (const ob of OBSTACLES) {
+      for (const ob of stage.obstacles) {
         resolveCircleRect(yarn, ob, true);
       }
 
@@ -958,8 +1139,8 @@
             yarn.lastKickedBy = null;
             screenShake = 6;
             GameAudio.playBonk();
-            say(cat, 'Ai! O novelo! 🧶', 1.4);
-            addFloatingText(cat.x, cat.y - 26, '+20 Novelo!', '#ff8fb1');
+            say(cat, cat.id === 'robo' ? 'Erro! Enroscou lã! 🧶' : 'Ai! O novelo! 🧶', 1.4);
+            addFloatingText(cat.x, cat.y - 26, '+20 Novelo!', '#e5598a');
             spawnParticles(cat.x, cat.y, '#f26a8d', 14, 150);
           } else if (yarn.kickGrace <= 0) {
             const nx = dx / dist;
@@ -977,72 +1158,84 @@
       }
     }
 
-    // Update interactive Plush Flopping Fish Toy!
-    if (fishToy) {
-      if (fishToy.cooldown > 0) fishToy.cooldown = Math.max(0, fishToy.cooldown - dt);
+    // Update interactive Plush Toy (Fish in Sala, Toy Mouse in Cozinha!)
+    if (playToy) {
+      if (playToy.cooldown > 0) playToy.cooldown = Math.max(0, playToy.cooldown - dt);
 
-      if (fishToy.holderId) {
-        const holder = cats.find((c) => c.id === fishToy.holderId);
+      if (playToy.holderId) {
+        const holder = cats.find((c) => c.id === playToy.holderId);
         if (!holder || holder.stunTimer > 0) {
-          if (holder) releaseFishToy(holder, false);
-          else fishToy.holderId = null;
+          if (holder) releasePlayToy(holder, false);
+          else playToy.holderId = null;
         } else {
-          fishToy.playTimer -= dt;
-          holder.fishPlayTimer = Math.max(0, fishToy.playTimer);
+          playToy.playTimer -= dt;
+          holder.toyPlayTimer = Math.max(0, playToy.playTimer);
           holder.score += 18 * dt;
 
-          // Position fish right in front of the cat's paws, batting & wiggling!
           const faceDir = Math.cos(holder.angle) < -0.15 ? -1 : 1;
           const batOffset = Math.sin(globalTime * 22) * 5;
-          fishToy.x = holder.x + faceDir * (18 + batOffset);
-          fishToy.y = holder.y + 8 + Math.cos(globalTime * 18) * 3;
-          fishToy.angle = Math.sin(globalTime * 26) * 0.55;
+          playToy.x = holder.x + faceDir * (19 + batOffset);
+          playToy.y = holder.y + 8 + Math.cos(globalTime * 18) * 3;
+          playToy.angle = Math.sin(globalTime * 26) * 0.55;
 
-          fishToy.sparkleTimer -= dt;
-          if (fishToy.sparkleTimer <= 0) {
-            spawnParticles(fishToy.x, fishToy.y, Math.random() < 0.5 ? '#5ce1e6' : '#ff9f43', 3, 75);
-            fishToy.sparkleTimer = 0.24;
+          playToy.sparkleTimer -= dt;
+          if (playToy.sparkleTimer <= 0) {
+            const pCol =
+              playToy.kind === 'mouse'
+                ? Math.random() < 0.5 ? '#ff9ecd' : '#a8b5c6'
+                : Math.random() < 0.5 ? '#5ce1e6' : '#ff9f43';
+            spawnParticles(playToy.x, playToy.y, pCol, 3, 75);
+            playToy.sparkleTimer = 0.24;
           }
 
-          if (fishToy.playTimer <= 0) {
-            releaseFishToy(holder, true);
+          if (playToy.playTimer <= 0) {
+            releasePlayToy(holder, true);
           }
         }
       } else {
-        // Free fish toy slides smoothly on the tile floor
-        fishToy.x += fishToy.vx * dt;
-        fishToy.y += fishToy.vy * dt;
-        fishToy.vx *= Math.pow(0.92, dt * 60);
-        fishToy.vy *= Math.pow(0.92, dt * 60);
-        if (Math.hypot(fishToy.vx, fishToy.vy) > 15) {
-          fishToy.angle += 0.14;
+        playToy.x += playToy.vx * dt;
+        playToy.y += playToy.vy * dt;
+        playToy.vx *= Math.pow(0.92, dt * 60);
+        playToy.vy *= Math.pow(0.92, dt * 60);
+        if (Math.hypot(playToy.vx, playToy.vy) > 15) {
+          playToy.angle += 0.14;
         }
-        keepInsideWalls(fishToy, true);
-        for (const ob of OBSTACLES) {
-          resolveCircleRect(fishToy, ob, true);
+        keepInsideWalls(playToy, true);
+        for (const ob of stage.obstacles) {
+          resolveCircleRect(playToy, ob, true);
         }
 
-        // Check if either cat grabs the fish toy to play with it!
         for (const cat of cats) {
           if (cat.stunTimer > 0) continue;
-          if (fishToy.cooldown > 0 && fishToy.lastHolderId === cat.id) continue;
-          if (Math.hypot(cat.x - fishToy.x, cat.y - fishToy.y) < cat.radius + fishToy.r + 3) {
-            fishToy.holderId = cat.id;
-            fishToy.playTimer = 2.4;
-            cat.fishPlayTimer = 2.4;
-            matchStats.fishPlays++;
-            GameAudio.playFishSqueak();
-            const lines = ['Peixinho! 🐟💕', 'Chuta-chuta! 🐟', 'Meu peixinho! 😻'];
-            say(cat, lines[Math.floor(Math.random() * lines.length)], 1.9);
-            addFloatingText(cat.x, cat.y - 26, 'Brincando com o peixe! 🐟', '#7ef2f6');
-            spawnParticles(fishToy.x, fishToy.y, '#5ce1e6', 12, 130);
+          if (playToy.cooldown > 0 && playToy.lastHolderId === cat.id) continue;
+          if (Math.hypot(cat.x - playToy.x, cat.y - playToy.y) < cat.radius + playToy.r + 3) {
+            playToy.holderId = cat.id;
+            playToy.playTimer = 2.4;
+            cat.toyPlayTimer = 2.4;
+            matchStats.toyPlays++;
+            if (playToy.kind === 'mouse') {
+              GameAudio.playMouseSqueak();
+              const lines =
+                cat.id === 'robo'
+                  ? ['Ratinho detectado! 🐭🤖', 'Analisando ratinho! 🐭']
+                  : ['Ratinho! 🐭💕', 'Peguei o rato! 🐭', 'Squeak squeak! 😻'];
+              say(cat, lines[Math.floor(Math.random() * lines.length)], 1.9);
+              addFloatingText(cat.x, cat.y - 26, 'Brincando com o ratinho! 🐭', '#ff85be');
+              spawnParticles(playToy.x, playToy.y, '#ff9ecd', 12, 130);
+            } else {
+              GameAudio.playFishSqueak();
+              const lines = ['Peixinho! 🐟💕', 'Chuta-chuta! 🐟', 'Meu peixinho! 😻'];
+              say(cat, lines[Math.floor(Math.random() * lines.length)], 1.9);
+              addFloatingText(cat.x, cat.y - 26, 'Brincando com o peixe! 🐟', '#7ef2f6');
+              spawnParticles(playToy.x, playToy.y, '#5ce1e6', 12, 130);
+            }
             break;
           }
         }
       }
     }
 
-    // Check TAG collision between Sophia and Anita!
+    // Check TAG collision!
     const [c1, c2] = cats;
     const chaser = c1.isIt ? c1 : c2;
     const runner = c1.isIt ? c2 : c1;
@@ -1055,8 +1248,8 @@
       runner.isIt = true;
       runner.stunTimer = 1.15;
       runner.hiddenTimer = 0;
-      if (runner.fishPlayTimer > 0) releaseFishToy(runner, false);
-      if (chaser.fishPlayTimer > 0) releaseFishToy(chaser, false);
+      if (runner.toyPlayTimer > 0) releasePlayToy(runner, false);
+      if (chaser.toyPlayTimer > 0) releasePlayToy(chaser, false);
       tagCooldown = 1.35;
       matchStats.tags++;
       screenShake = 10;
@@ -1065,23 +1258,22 @@
       chaser.vx = Math.cos(ang) * 280;
       chaser.vy = Math.sin(ang) * 280;
 
+      if (chaser.id === 'robo') GameAudio.playRobotBeep();
       GameAudio.playTag();
       spawnParticles((chaser.x + runner.x) / 2, (chaser.y + runner.y) / 2, '#f2b705', 22, 210);
       spawnParticles((chaser.x + runner.x) / 2, (chaser.y + runner.y) / 2, '#e55959', 14, 170);
-      addFloatingText(chaser.x, chaser.y - 30, 'TE PEGUEI! +55 🐾', '#ff7a7a');
-      say(chaser, 'Te peguei! 😸', 1.7);
-      say(runner, 'Agora você vai ver! 😼', 1.7);
+      addFloatingText(chaser.x, chaser.y - 30, 'TE PEGUEI! +55 🐾', '#ff6b6b');
+      say(chaser, chaser.id === 'robo' ? 'Alvo capturado! 🤖' : 'Te peguei! 😸', 1.7);
+      say(runner, runner.id === 'robo' ? 'Invertendo rota! 🤖' : 'Agora você vai ver! 😼', 1.7);
       setStatus(`${runner.name} está pegando agora!`);
     } else if (Math.random() < 0.004 && distBetween < 180) {
       const talker = Math.random() < 0.5 ? chaser : runner;
       if (talker.bubbleCooldown <= 0) {
-        const pool = talker.isIt ? CHASE_LINES : RUN_LINES;
-        say(talker, pool[Math.floor(Math.random() * pool.length)], 1.4);
+        say(talker, getBanter(talker, talker.isIt), 1.4);
         talker.bubbleCooldown = 5.5;
       }
     }
 
-    // Update FX
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt;
@@ -1110,24 +1302,24 @@
 
   function updateHUD() {
     if (!cats.length) return;
-    const sophia = cats[0];
-    const anita = cats[1];
+    const p1 = cats[0];
+    const p2 = cats[1];
 
-    scoreSophiaEl.textContent = Math.floor(sophia.score);
-    scoreAnitaEl.textContent = Math.floor(anita.score);
+    scoreP1El.textContent = Math.floor(p1.score);
+    scoreP2El.textContent = Math.floor(p2.score);
 
-    const sPct = Math.max(0, Math.min(100, (1 - sophia.dashReady / sophia.dashCooldown) * 100));
-    const aPct = Math.max(0, Math.min(100, (1 - anita.dashReady / anita.dashCooldown) * 100));
-    dashSophiaEl.style.width = `${sPct}%`;
-    dashAnitaEl.style.width = `${aPct}%`;
+    const p1Pct = Math.max(0, Math.min(100, (1 - p1.dashReady / p1.dashCooldown) * 100));
+    const p2Pct = Math.max(0, Math.min(100, (1 - p2.dashReady / p2.dashCooldown) * 100));
+    dashP1El.style.width = `${p1Pct}%`;
+    dashP2El.style.width = `${p2Pct}%`;
 
-    badgeSophia.textContent = sophia.isIt ? '🐾 PEGANDO' : '💨 FUGINDO';
-    badgeSophia.className = `role-badge ${sophia.isIt ? 'pegando' : 'fugindo'}`;
-    hudSophia.className = `hud-card hud-p1 ${sophia.isIt ? 'is-it' : 'is-runner'}`;
+    badgeP1.textContent = p1.isIt ? '🐾 PEGANDO' : '💨 FUGINDO';
+    badgeP1.className = `role-badge ${p1.isIt ? 'pegando' : 'fugindo'}`;
+    hudP1.className = `hud-card hud-p1 ${p1.isIt ? 'is-it' : 'is-runner'}`;
 
-    badgeAnita.textContent = anita.isIt ? '🐾 PEGANDO' : '💨 FUGINDO';
-    badgeAnita.className = `role-badge ${anita.isIt ? 'pegando' : 'fugindo'}`;
-    hudAnita.className = `hud-card hud-p2 ${anita.isIt ? 'is-it' : 'is-runner'}`;
+    badgeP2.textContent = p2.isIt ? '🐾 PEGANDO' : '💨 FUGINDO';
+    badgeP2.className = `role-badge ${p2.isIt ? 'pegando' : 'fugindo'}`;
+    hudP2.className = `hud-card hud-p2 ${p2.isIt ? 'is-it' : 'is-runner'}`;
 
     const mins = Math.floor(timeLeft / 60);
     const secs = Math.ceil(timeLeft % 60);
@@ -1142,162 +1334,75 @@
     GameAudio.stopMusic();
     GameAudio.playWin();
 
-    const sScore = Math.floor(cats[0].score);
-    const aScore = Math.floor(cats[1].score);
-    const tie = sScore === aScore;
-    winnerId = sScore >= aScore ? 'sophia' : 'anita';
+    const p1 = cats[0];
+    const p2 = cats[1];
+    const s1 = Math.floor(p1.score);
+    const s2 = Math.floor(p2.score);
+    const tie = s1 === s2;
+    const winner = s1 >= s2 ? p1 : p2;
+    winnerId = winner.id;
 
-    document.getElementById('final-sophia').textContent = sScore;
-    document.getElementById('final-anita').textContent = aScore;
+    document.getElementById('final-p1').textContent = s1;
+    document.getElementById('final-p2').textContent = s2;
 
     const titleEl = document.getElementById('gameover-title');
     const subEl = document.getElementById('gameover-subtitle');
     if (tie) {
-      titleEl.textContent = 'Empate Felino! 🐾';
-      subEl.textContent = 'Sophia Loren e Anita dividem o sofá azul hoje!';
-    } else if (winnerId === 'sophia') {
-      titleEl.textContent = 'Sophia Loren venceu! 👑';
-      subEl.textContent = 'A rainha tricolor dominou a sala!';
+      titleEl.textContent = 'Empate! 🐾';
+      subEl.textContent = `${p1.name} e ${p2.name} empataram na disputa!`;
     } else {
-      titleEl.textContent = 'Anita venceu! 👑';
-      subEl.textContent = 'A frajola mais veloz da casa deu um show!';
+      titleEl.textContent = `${winner.name} venceu! 👑`;
+      subEl.textContent = winner.winSub;
     }
 
-    document.getElementById('match-highlights').textContent =
-      `🐾 ${matchStats.tags} pegadas • 🥫 ${matchStats.wetFoodEaten} pires de sachê • 🐟 ${matchStats.fishPlays} peixinhos • 🧶 ${matchStats.yarnBonks} noveladas`;
+    if (currentStageId === 'sala') {
+      document.getElementById('match-highlights').textContent =
+        `🐾 ${matchStats.tags} pegadas • 🥫 ${matchStats.wetFoodEaten} pires de sachê • 🐟 ${matchStats.toyPlays} peixinhos • 🧶 ${matchStats.yarnBonks} noveladas`;
+    } else {
+      document.getElementById('match-highlights').textContent =
+        `🐾 ${matchStats.tags} pegadas • 🐭 ${matchStats.toyPlays} ratinhos • 🧶 ${matchStats.yarnBonks} noveladas • 🐟 ${matchStats.treatsEaten} bônus`;
+    }
 
     screenGameover.classList.remove('hidden');
   }
 
-  // ==================== RENDERING (FAITHFUL TO USER'S LIVING ROOM PHOTO!) ====================
-  function drawLivingRoom() {
-    // 1. Iconic patterned Brazilian ceramic tile floor
-    ctx.fillStyle = floorPattern || '#c88d5c';
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle ambient shading around walls for cozy depth
-    const vig = ctx.createRadialGradient(W / 2, H / 2 + 20, 140, W / 2, H / 2, 620);
-    vig.addColorStop(0, 'rgba(255, 244, 224, 0.04)');
-    vig.addColorStop(1, 'rgba(32, 16, 10, 0.24)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
-
-    // 2. Plastered pale lavender-white walls
-    ctx.fillStyle = '#d8d4da';
-    ctx.fillRect(0, 0, W, 42); // Back wall
-    ctx.fillRect(0, 0, 26, H); // Left wall
-    ctx.fillRect(W - 26, 0, 26, H); // Right wall
-    ctx.fillRect(0, H - 18, W, 18); // Bottom trim
-
-    // Wall baseboards
-    ctx.strokeStyle = '#9f98a2';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(26, 42);
-    ctx.lineTo(W - 26, 42);
-    ctx.moveTo(26, 42);
-    ctx.lineTo(26, H - 18);
-    ctx.moveTo(W - 26, 42);
-    ctx.lineTo(W - 26, H - 18);
-    ctx.stroke();
-
-    // Back wall details from photo: small outlet on left + brown wooden-framed mirror centered above bed!
-    // Outlet / light switch
-    ctx.fillStyle = '#ece8df';
-    ctx.strokeStyle = '#b4ada2';
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(320, 14, 10, 15);
-    ctx.strokeRect(320, 14, 10, 15);
-
-    // Wooden-framed mirror above the bed
-    ctx.save();
-    ctx.fillStyle = '#7b533b';
-    ctx.fillRect(458, 4, 62, 33);
-    ctx.fillStyle = '#cad2d9';
-    ctx.fillRect(463, 8, 52, 25);
-    // Soft diagonal glass sheen
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-    ctx.beginPath();
-    ctx.moveTo(468, 8);
-    ctx.lineTo(484, 8);
-    ctx.lineTo(472, 33);
-    ctx.lineTo(463, 33);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    // Left wall window with dark shutter & white security grille + warm daylight beam!
-    ctx.save();
-    ctx.fillStyle = '#606865';
-    ctx.fillRect(2, 52, 22, 134);
-    ctx.fillStyle = '#eef7d4';
-    ctx.fillRect(6, 58, 16, 122);
-    // White window bars (grade)
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    for (let wy = 72; wy < 176; wy += 20) {
-      ctx.beginPath();
-      ctx.moveTo(6, wy);
-      ctx.lineTo(22, wy);
-      ctx.stroke();
+  // ==================== RENDERING ====================
+  function drawStage() {
+    if (currentStageId === 'cozinha') {
+      drawKitchenStage();
+    } else {
+      drawLivingRoomStage();
     }
-    // Warm sunlit window glow cast into the room
-    const sunGrad = ctx.createLinearGradient(24, 110, 340, 290);
-    sunGrad.addColorStop(0, 'rgba(255, 251, 218, 0.3)');
-    sunGrad.addColorStop(1, 'rgba(255, 251, 218, 0)');
-    ctx.fillStyle = sunGrad;
-    ctx.beginPath();
-    ctx.moveTo(26, 56);
-    ctx.lineTo(310, 155);
-    ctx.lineTo(260, 370);
-    ctx.lineTo(26, 200);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+  }
 
-    // Right wall mounted black TV!
-    ctx.save();
-    ctx.fillStyle = '#1d1e22';
-    ctx.beginPath();
-    ctx.roundRect(W - 22, 138, 16, 168, 4);
-    ctx.fill();
-    ctx.fillStyle = '#363942';
-    ctx.fillRect(W - 20, 146, 5, 152);
-    // TV cords curving down near the cabinet
-    ctx.strokeStyle = '#2d2d30';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(W - 18, 290);
-    ctx.quadraticCurveTo(W - 34, 345, W - 26, 405);
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. The Single Bed against the back wall (WALKABLE!)
-    drawBed();
-
-    // 4. Paw prints on floor
+  function drawPawPrints() {
     for (const p of pawPrints) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, p.life);
       ctx.translate(p.x, p.y);
       ctx.rotate(p.angle);
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-      ctx.arc(5, -3.5, 1.8, 0, Math.PI * 2);
-      ctx.arc(6.5, 0, 1.8, 0, Math.PI * 2);
-      ctx.arc(5, 3.5, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.isRobot) {
+        // Clean little vacuum shimmer dots
+        ctx.beginPath();
+        ctx.arc(0, -5, 2.2, 0, Math.PI * 2);
+        ctx.arc(0, 5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.arc(5, -3.5, 1.8, 0, Math.PI * 2);
+        ctx.arc(6.5, 0, 1.8, 0, Math.PI * 2);
+        ctx.arc(5, 3.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
+  }
 
-    // 5. Mint-Blue Cat Water Fountain with Daisy Flower + Brown Pad (Bottom-Right, like photo!)
-    drawWaterFountain();
-
-    // 6. Cardboard Box (Stealth Zone)
+  function drawCardboardBox(b) {
     ctx.save();
-    const b = CARDBOARD_BOX;
-    ctx.fillStyle = 'rgba(35, 20, 10, 0.22)';
+    ctx.fillStyle = 'rgba(35, 20, 10, 0.18)';
     ctx.fillRect(b.x + 4, b.y + 6, b.w, b.h);
     ctx.fillStyle = '#c9935b';
     ctx.fillRect(b.x, b.y, b.w, b.h);
@@ -1312,37 +1417,602 @@
     ctx.textAlign = 'center';
     ctx.fillText('CAIXA', b.x + b.w / 2, b.y + b.h / 2 + 4);
     ctx.restore();
+  }
 
-    // 7. Solid Furniture from the photo
-    for (const ob of OBSTACLES) {
-      drawFurniture(ob);
+  // -------------------- STAGE 1: A SALA (ORIGINAL PHOTO) --------------------
+  function drawLivingRoomStage() {
+    const stage = STAGES.sala;
+    ctx.fillStyle = salaFloorPattern || '#c88d5c';
+    ctx.fillRect(0, 0, W, H);
+
+    const vig = ctx.createRadialGradient(W / 2, H / 2 + 20, 140, W / 2, H / 2, 620);
+    vig.addColorStop(0, 'rgba(255, 244, 224, 0.04)');
+    vig.addColorStop(1, 'rgba(32, 16, 10, 0.24)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Walls
+    ctx.fillStyle = '#d8d4da';
+    ctx.fillRect(0, 0, W, 42);
+    ctx.fillRect(0, 0, 26, H);
+    ctx.fillRect(W - 26, 0, 26, H);
+    ctx.fillRect(0, H - 18, W, 18);
+
+    ctx.strokeStyle = '#9f98a2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(26, 42);
+    ctx.lineTo(W - 26, 42);
+    ctx.moveTo(26, 42);
+    ctx.lineTo(26, H - 18);
+    ctx.moveTo(W - 26, 42);
+    ctx.lineTo(W - 26, H - 18);
+    ctx.stroke();
+
+    // Outlet & wooden-framed mirror
+    ctx.fillStyle = '#ece8df';
+    ctx.strokeStyle = '#b4ada2';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(320, 14, 10, 15);
+    ctx.strokeRect(320, 14, 10, 15);
+
+    ctx.save();
+    ctx.fillStyle = '#7b533b';
+    ctx.fillRect(458, 4, 62, 33);
+    ctx.fillStyle = '#cad2d9';
+    ctx.fillRect(463, 8, 52, 25);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.beginPath();
+    ctx.moveTo(468, 8);
+    ctx.lineTo(484, 8);
+    ctx.lineTo(472, 33);
+    ctx.lineTo(463, 33);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Left window + daylight
+    ctx.save();
+    ctx.fillStyle = '#606865';
+    ctx.fillRect(2, 52, 22, 134);
+    ctx.fillStyle = '#eef7d4';
+    ctx.fillRect(6, 58, 16, 122);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    for (let wy = 72; wy < 176; wy += 20) {
+      ctx.beginPath();
+      ctx.moveTo(6, wy);
+      ctx.lineTo(22, wy);
+      ctx.stroke();
     }
+    const sunGrad = ctx.createLinearGradient(24, 110, 340, 290);
+    sunGrad.addColorStop(0, 'rgba(255, 251, 218, 0.3)');
+    sunGrad.addColorStop(1, 'rgba(255, 251, 218, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.moveTo(26, 56);
+    ctx.lineTo(310, 155);
+    ctx.lineTo(260, 370);
+    ctx.lineTo(26, 200);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-    // 8. Wet-food saucers on the floor!
+    // Wall-mounted TV
+    ctx.save();
+    ctx.fillStyle = '#1d1e22';
+    ctx.beginPath();
+    ctx.roundRect(W - 22, 138, 16, 168, 4);
+    ctx.fill();
+    ctx.fillStyle = '#363942';
+    ctx.fillRect(W - 20, 146, 5, 152);
+    ctx.strokeStyle = '#2d2d30';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(W - 18, 290);
+    ctx.quadraticCurveTo(W - 34, 345, W - 26, 405);
+    ctx.stroke();
+    ctx.restore();
+
+    drawBed(stage.bed);
+    drawPawPrints();
+    drawWaterFountain(stage.turboPad);
+    drawCardboardBox(stage.cardboardBox);
+    for (const ob of stage.obstacles) drawFurniture(ob);
     drawSaucers();
   }
 
-  function drawBed() {
-    ctx.save();
-    // Bed shadow on ceramic tile floor
-    ctx.fillStyle = 'rgba(35, 20, 14, 0.25)';
+  // -------------------- STAGE 2: A COZINHA (WHITE FLOOR!) --------------------
+  function drawKitchenStage() {
+    const stage = STAGES.cozinha;
+
+    // 1. Clean glossy WHITE tile floor!
+    ctx.fillStyle = cozinhaFloorPattern || '#f7f9fb';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle crisp kitchen lighting
+    const vig = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 640);
+    vig.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+    vig.addColorStop(1, 'rgba(130, 145, 165, 0.14)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Clean tiled kitchen walls (soft pale ice-white & light tile border)
+    ctx.fillStyle = '#e5ebf1';
+    ctx.fillRect(0, 0, W, 42);
+    ctx.fillRect(0, 0, 26, H);
+    ctx.fillRect(W - 26, 0, 26, H);
+    ctx.fillRect(0, H - 18, W, 18);
+
+    // Subtle kitchen wall backsplash tiles on top wall
+    ctx.strokeStyle = '#cfd8e2';
+    ctx.lineWidth = 1.2;
+    for (let x = 26; x < W - 26; x += 36) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 42);
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.roundRect(BED.x + 4, BED.y + 8, BED.w, BED.h + 4, 10);
+    ctx.moveTo(26, 21);
+    ctx.lineTo(W - 26, 21);
+    ctx.stroke();
+
+    // Baseboard trim
+    ctx.strokeStyle = '#b4c0ce';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(26, 42);
+    ctx.lineTo(W - 26, 42);
+    ctx.moveTo(26, 42);
+    ctx.lineTo(26, H - 18);
+    ctx.moveTo(W - 26, 42);
+    ctx.lineTo(W - 26, H - 18);
+    ctx.stroke();
+
+    // Kitchen wall clock above the cooking area
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(385, 21, 14, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#4a5568';
+    ctx.stroke();
+    ctx.strokeStyle = '#2d3748';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(385, 21);
+    ctx.lineTo(385, 12);
+    ctx.moveTo(385, 21);
+    ctx.lineTo(392, 23);
+    ctx.stroke();
+    ctx.restore();
+
+    drawPawPrints();
+    drawRobotDock(stage.turboPad);
+    drawCardboardBox(stage.cardboardBox);
+    for (const ob of stage.obstacles) drawKitchenFurniture(ob);
+  }
+
+  function drawRobotDock(dock) {
+    ctx.save();
+    ctx.translate(dock.x, dock.y);
+    ctx.beginPath();
+    ctx.arc(2, 4, dock.r + 2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(30, 40, 52, 0.16)';
     ctx.fill();
 
-    // Light patterned white bedspread (matching photo)
+    // Sleek dark charging dock pad against the lower-right wall
+    ctx.fillStyle = '#2b323d';
+    ctx.beginPath();
+    ctx.roundRect(-24, -26, 48, 52, 12);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#181c23';
+    ctx.stroke();
+
+    // Glowing cyan charging contacts & pulsing ring
+    const pulse = 0.55 + Math.sin(globalTime * 5) * 0.35;
+    ctx.fillStyle = `rgba(56, 200, 216, ${pulse})`;
+    ctx.beginPath();
+    ctx.arc(-4, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⚡', -4, 1);
+
+    ctx.font = '800 9px Nunito, sans-serif';
+    ctx.strokeStyle = '#1f2937';
+    ctx.lineWidth = 2.6;
+    ctx.strokeText('BASE ⚡', 0, dock.r + 14);
+    ctx.fillStyle = '#fffbf4';
+    ctx.fillText('BASE ⚡', 0, dock.r + 14);
+    ctx.restore();
+  }
+
+  function drawKitchenFurniture(ob) {
+    ctx.save();
+    // Crisp floor shadow on white tiles
+    ctx.fillStyle = 'rgba(40, 52, 68, 0.18)';
+    ctx.beginPath();
+    ctx.roundRect(ob.x + 5, ob.y + 7, ob.w, ob.h, 10);
+    ctx.fill();
+
+    if (ob.type === 'fridge') {
+      // GELADEIRA (Top-Left Stainless Steel / Inox Fridge)
+      const grad = ctx.createLinearGradient(ob.x, ob.y, ob.x + ob.w, ob.y + ob.h);
+      grad.addColorStop(0, '#dde4ec');
+      grad.addColorStop(0.5, '#c4cfd9');
+      grad.addColorStop(1, '#aebac7');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 10);
+      ctx.fill();
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = '#687687';
+      ctx.stroke();
+
+      // Top glossy sheen
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(ob.x + 8, ob.y + 8, ob.w - 16, 20, 5);
+      ctx.fill();
+
+      // Front door seam & stainless steel handle
+      ctx.strokeStyle = '#738294';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ob.x + 4, ob.y + ob.h - 16);
+      ctx.lineTo(ob.x + ob.w - 4, ob.y + ob.h - 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#5a6778';
+      ctx.beginPath();
+      ctx.roundRect(ob.x + ob.w - 34, ob.y + ob.h - 10, 24, 6, 3);
+      ctx.fill();
+
+      // Cute colorful fridge magnets on top!
+      ctx.fillStyle = '#f2b705';
+      ctx.fillRect(ob.x + 18, ob.y + 38, 22, 18);
+      ctx.fillStyle = '#e55959';
+      ctx.beginPath();
+      ctx.arc(ob.x + 29, ob.y + 41, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '800 10px Nunito, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.fillText('GELADEIRA', ob.x + ob.w / 2, ob.y + 78);
+    } else if (ob.type === 'stove') {
+      // FOGÃO 4 BOCAS (Top-Right against upper wall)
+      ctx.fillStyle = '#f3f5f8';
+      ctx.beginPath();
+      ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 8);
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#6c7785';
+      ctx.stroke();
+
+      // Stainless cooktop plate
+      ctx.fillStyle = '#d2dae2';
+      ctx.beginPath();
+      ctx.roundRect(ob.x + 8, ob.y + 8, ob.w - 16, ob.h - 26, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#9aa6b4';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // 4 Gas Burners & Grates ("bocas do fogão")
+      const burners = [
+        { x: ob.x + 40, y: ob.y + 28, r: 14 },
+        { x: ob.x + 106, y: ob.y + 28, r: 16 },
+        { x: ob.x + 40, y: ob.y + 62, r: 15 },
+        { x: ob.x + 106, y: ob.y + 62, r: 13 },
+      ];
+      burners.forEach((b, idx) => {
+        // Black grate cross
+        ctx.strokeStyle = '#2b3038';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(b.x - b.r, b.y);
+        ctx.lineTo(b.x + b.r, b.y);
+        ctx.moveTo(b.x, b.y - b.r);
+        ctx.lineTo(b.x, b.y + b.r);
+        ctx.stroke();
+
+        // Burner ring
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 0.58, 0, Math.PI * 2);
+        ctx.fillStyle = '#252930';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = '#525b68';
+        ctx.fill();
+
+        // Cute red saucepan sitting on top-right burner!
+        if (idx === 1) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 15, 0, Math.PI * 2);
+          ctx.fillStyle = '#d94b4b';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#7f1d1d';
+          ctx.stroke();
+          // Pan handle
+          ctx.strokeStyle = '#252930';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(b.x - 14, b.y + 6);
+          ctx.lineTo(b.x - 28, b.y + 12);
+          ctx.stroke();
+          // Lid knob
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#252930';
+          ctx.fill();
+        }
+      });
+
+      // Front control panel & knobs
+      ctx.fillStyle = '#2d333d';
+      ctx.fillRect(ob.x + 8, ob.y + ob.h - 14, ob.w - 16, 10);
+      ctx.fillStyle = '#e2e8f0';
+      for (let kx = ob.x + 24; kx <= ob.x + ob.w - 24; kx += 24) {
+        ctx.beginPath();
+        ctx.arc(kx, ob.y + ob.h - 9, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (ob.type === 'kitchen_sink') {
+      // PIA E ARMÁRIOS DE COZINHA (Right side!)
+      // Granite countertop over kitchen cabinets
+      ctx.fillStyle = '#cfd6de';
+      ctx.beginPath();
+      ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 8);
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#748292';
+      ctx.stroke();
+
+      // Subtle granite speckles
+      ctx.fillStyle = 'rgba(90, 102, 118, 0.26)';
+      for (let sy = ob.y + 14; sy < ob.y + ob.h - 12; sy += 22) {
+        ctx.fillRect(ob.x + 14, sy, 4, 3);
+        ctx.fillRect(ob.x + 88, sy + 7, 4, 3);
+      }
+
+      // Warm wood cabinet trim along left facing edge
+      ctx.fillStyle = '#b98956';
+      ctx.fillRect(ob.x, ob.y + 4, 8, ob.h - 8);
+
+      // Dish drying rack ("escorredor") at top of counter
+      ctx.fillStyle = '#e8eef3';
+      ctx.strokeStyle = '#9aa8b8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(ob.x + 20, ob.y + 16, 76, 62, 6);
+      ctx.fill();
+      ctx.stroke();
+      // Little white plates in rack
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      for (let py = ob.y + 26; py <= ob.y + 66; py += 13) {
+        ctx.beginPath();
+        ctx.moveTo(ob.x + 28, py);
+        ctx.lineTo(ob.x + 86, py);
+        ctx.stroke();
+      }
+
+      // Shiny Stainless Steel Sink Basin ("Pia Inox")
+      ctx.fillStyle = '#adb9c7';
+      ctx.beginPath();
+      ctx.roundRect(ob.x + 18, ob.y + 98, 76, 84, 10);
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#6c7a89';
+      ctx.stroke();
+
+      // Inner sink basin gradient
+      ctx.fillStyle = '#c5d1de';
+      ctx.beginPath();
+      ctx.roundRect(ob.x + 25, ob.y + 105, 62, 70, 7);
+      ctx.fill();
+
+      // Drain
+      ctx.beginPath();
+      ctx.arc(ob.x + 56, ob.y + 140, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#515d6b';
+      ctx.fill();
+
+      // Curved chrome faucet ("torneira") from right edge
+      ctx.strokeStyle = '#e8eff5';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ob.x + 96, ob.y + 140);
+      ctx.lineTo(ob.x + 70, ob.y + 140);
+      ctx.stroke();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Little yellow/green sponge & soap bottle below sink
+      ctx.fillStyle = '#f2c94c';
+      ctx.fillRect(ob.x + 26, ob.y + 196, 18, 12);
+      ctx.fillStyle = '#4ea885';
+      ctx.fillRect(ob.x + 26, ob.y + 196, 18, 4);
+      ctx.beginPath();
+      ctx.arc(ob.x + 68, ob.y + 206, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#56ccf2';
+      ctx.fill();
+      ctx.strokeStyle = '#2d9cdb';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = '800 10px Nunito, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.fillText('PIA / ARMÁRIO', ob.x + ob.w / 2 + 2, ob.y + ob.h - 14);
+    } else if (ob.type === 'counter') {
+      // BALCÃO DIVISÓRIA (Horizontal pass-through kitchen counter separating cooking & dining!)
+      // Subtle bar stools tucked neatly under the lower edge
+      for (const sx of [ob.x + 110, ob.x + 255, ob.x + 395]) {
+        ctx.beginPath();
+        ctx.arc(sx, ob.y + ob.h + 4, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#8b6240';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#543820';
+        ctx.stroke();
+      }
+
+      // Polished stone/granite counter top
+      ctx.fillStyle = '#d7dde4';
+      ctx.beginPath();
+      ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 10);
+      ctx.fill();
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = '#6d7b8c';
+      ctx.stroke();
+
+      // Warm wooden front accent trim
+      ctx.fillStyle = '#c49563';
+      ctx.fillRect(ob.x + 4, ob.y + ob.h - 10, ob.w - 8, 7);
+
+      // Cute fruit bowl ("fruteira") on the counter!
+      const fx = ob.x + 92;
+      const fy = ob.y + 24;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 17, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffbf4';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#9aa6b4';
+      ctx.stroke();
+      // Little apples & banana
+      ctx.fillStyle = '#e55959';
+      ctx.beginPath();
+      ctx.arc(fx - 5, fy - 3, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#6fcf97';
+      ctx.beginPath();
+      ctx.arc(fx + 6, fy - 2, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f2c94c';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy + 6, 8, 3.8, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Coffee cup & napkin on right side of counter
+      ctx.beginPath();
+      ctx.arc(ob.x + ob.w - 64, ob.y + 24, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ob.x + ob.w - 64, ob.y + 24, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#5c3a21';
+      ctx.fill();
+
+      ctx.font = '800 11px Nunito, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.fillText('BALCÃO', ob.x + ob.w / 2, ob.y + 28);
+    } else if (ob.type === 'dining_table') {
+      // MESA DE 4 CADEIRAS (After the counter!)
+      // 4 Chairs tucked neatly: 2 on top, 2 on bottom!
+      const chairXs = [ob.x + 62, ob.x + ob.w - 62];
+      for (const cx of chairXs) {
+        // Top chair
+        ctx.fillStyle = '#8b5e3c';
+        ctx.strokeStyle = '#52341c';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 24, ob.y - 16, 48, 22, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a8744d';
+        ctx.fillRect(cx - 20, ob.y - 14, 40, 7);
+
+        // Bottom chair
+        ctx.fillStyle = '#8b5e3c';
+        ctx.beginPath();
+        ctx.roundRect(cx - 24, ob.y + ob.h - 6, 48, 22, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a8744d';
+        ctx.fillRect(cx - 20, ob.y + ob.h + 7, 40, 7);
+      }
+
+      // Warm wooden dining tabletop
+      ctx.fillStyle = '#b9824f';
+      ctx.beginPath();
+      ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 14);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#6c4422';
+      ctx.stroke();
+
+      // Cozy cream table runner down the middle
+      ctx.fillStyle = '#f8f2e6';
+      ctx.beginPath();
+      ctx.roundRect(ob.x + 14, ob.y + ob.h / 2 - 16, ob.w - 28, 32, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#dfd0b8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 4 little placemats for the 4 seats
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.55)';
+      for (const cx of chairXs) {
+        ctx.beginPath();
+        ctx.roundRect(cx - 24, ob.y + 10, 48, 24, 5);
+        ctx.roundRect(cx - 24, ob.y + ob.h - 34, 48, 24, 5);
+        ctx.fill();
+      }
+
+      // Cute flower centerpiece vase
+      const vx = ob.x + ob.w / 2;
+      const vy = ob.y + ob.h / 2;
+      ctx.beginPath();
+      ctx.arc(vx, vy, 13, 0, Math.PI * 2);
+      ctx.fillStyle = '#4ea885';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(vx - 4, vy - 3, 4.5, 0, Math.PI * 2);
+      ctx.arc(vx + 5, vy + 2, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff9aa2';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(vx + 2, vy - 4, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f2c94c';
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawBed(bed) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(35, 20, 14, 0.25)';
+    ctx.beginPath();
+    ctx.roundRect(bed.x + 4, bed.y + 8, bed.w, bed.h + 4, 10);
+    ctx.fill();
+
     ctx.fillStyle = '#eaece7';
     ctx.beginPath();
-    ctx.roundRect(BED.x, BED.y, BED.w, BED.h, 8);
+    ctx.roundRect(bed.x, bed.y, bed.w, bed.h, 8);
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#a8aea6';
     ctx.stroke();
 
-    // Subtle pastel floral print across bedspread
     ctx.fillStyle = 'rgba(155, 190, 165, 0.32)';
-    for (let bx = BED.x + 95; bx < BED.x + BED.w - 18; bx += 38) {
-      for (let by = BED.y + 22; by < BED.y + BED.h - 14; by += 34) {
+    for (let bx = bed.x + 95; bx < bed.x + bed.w - 18; bx += 38) {
+      for (let by = bed.y + 22; by < bed.y + bed.h - 14; by += 34) {
         ctx.beginPath();
         ctx.arc(bx, by, 5, 0, Math.PI * 2);
         ctx.fill();
@@ -1354,74 +2024,65 @@
       }
     }
 
-    // Bedskirt draped along bottom edge
     ctx.fillStyle = '#dcdfda';
-    ctx.fillRect(BED.x + 4, BED.y + BED.h - 12, BED.w - 8, 12);
+    ctx.fillRect(bed.x + 4, bed.y + bed.h - 12, bed.w - 8, 12);
 
-    // Grey/white cushion near top-left back corner (like photo!)
     ctx.fillStyle = '#737672';
     ctx.beginPath();
-    ctx.roundRect(BED.x + 36, BED.y + 6, 62, 34, 10);
+    ctx.roundRect(bed.x + 36, bed.y + 6, 62, 34, 10);
     ctx.fill();
     ctx.fillStyle = '#e5e3de';
     ctx.beginPath();
-    ctx.roundRect(BED.x + 88, BED.y + 10, 46, 26, 8);
+    ctx.roundRect(bed.x + 88, bed.y + 10, 46, 26, 8);
     ctx.fill();
 
-    // Iconic Green Floral Pillow on left side of bed!
     ctx.fillStyle = '#9bb683';
     ctx.beginPath();
-    ctx.roundRect(BED.x + 12, BED.y + 28, 78, 62, 16);
+    ctx.roundRect(bed.x + 12, bed.y + 28, 78, 62, 16);
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#6c8556';
     ctx.stroke();
-    // White botanical leaf pattern on green pillow
     ctx.fillStyle = 'rgba(244, 248, 238, 0.72)';
     for (const [px, py] of [[28, 46], [52, 42], [40, 62], [68, 66], [28, 74]]) {
       ctx.beginPath();
-      ctx.ellipse(BED.x + px, BED.y + py, 6, 3.5, 0.5, 0, Math.PI * 2);
+      ctx.ellipse(bed.x + px, bed.y + py, 6, 3.5, 0.5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  function drawWaterFountain() {
+  function drawWaterFountain(f) {
     ctx.save();
-    // Little brown rectangular mat/scratcher right next to the fountain (exact photo detail!)
     ctx.fillStyle = 'rgba(35, 20, 12, 0.25)';
-    ctx.fillRect(FOUNTAIN.x - 66, FOUNTAIN.y - 20, 36, 46);
+    ctx.fillRect(f.x - 66, f.y - 20, 36, 46);
     ctx.fillStyle = '#775948';
     ctx.strokeStyle = '#4c362a';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(FOUNTAIN.x - 68, FOUNTAIN.y - 22, 34, 44, 4);
+    ctx.roundRect(f.x - 68, f.y - 22, 34, 44, 4);
     ctx.fill();
     ctx.stroke();
 
-    // Mint-turquoise cat water fountain
-    ctx.translate(FOUNTAIN.x, FOUNTAIN.y);
+    ctx.translate(f.x, f.y);
     ctx.beginPath();
-    ctx.arc(2, 4, FOUNTAIN.r + 2, 0, Math.PI * 2);
+    ctx.arc(2, 4, f.r + 2, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(35, 20, 12, 0.24)';
     ctx.fill();
 
-    // Outer mint plastic body
     ctx.beginPath();
-    ctx.arc(0, 0, FOUNTAIN.r, 0, Math.PI * 2);
+    ctx.arc(0, 0, f.r, 0, Math.PI * 2);
     ctx.fillStyle = '#89cdd3';
     ctx.fill();
     ctx.lineWidth = 2.6;
     ctx.strokeStyle = '#4e8f96';
     ctx.stroke();
 
-    // Water basin
     ctx.beginPath();
-    ctx.arc(0, 0, FOUNTAIN.r - 6, 0, Math.PI * 2);
+    ctx.arc(0, 0, f.r - 6, 0, Math.PI * 2);
     ctx.fillStyle = '#c4f1f5';
     ctx.fill();
 
-    // Animated water ripples
     const ripple = (globalTime * 12) % 16;
     ctx.strokeStyle = `rgba(255, 255, 255, ${1 - ripple / 16})`;
     ctx.lineWidth = 1.6;
@@ -1429,7 +2090,6 @@
     ctx.arc(0, 0, 5 + ripple, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Adorable white daisy with yellow center in the middle of the fountain!
     ctx.fillStyle = '#ffffff';
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3;
@@ -1447,8 +2107,8 @@
     ctx.textAlign = 'center';
     ctx.strokeStyle = '#2d4f52';
     ctx.lineWidth = 2.5;
-    ctx.strokeText('FONTE 💧', 0, FOUNTAIN.r + 14);
-    ctx.fillText('FONTE 💧', 0, FOUNTAIN.r + 14);
+    ctx.strokeText('FONTE 💧', 0, f.r + 14);
+    ctx.fillText('FONTE 💧', 0, f.r + 14);
     ctx.restore();
   }
 
@@ -1460,13 +2120,11 @@
         ctx.globalAlpha = Math.max(0.2, Math.min(1, s.fadeTimer / 1.5));
       }
 
-      // Soft saucer shadow
       ctx.beginPath();
       ctx.ellipse(1, 4, s.r + 1, s.r * 0.78, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(30, 16, 10, 0.25)';
       ctx.fill();
 
-      // White ceramic saucer (pires)
       ctx.beginPath();
       ctx.ellipse(0, 0, s.r, s.r * 0.8, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#f8f7f3';
@@ -1475,7 +2133,6 @@
       ctx.strokeStyle = '#b9b4aa';
       ctx.stroke();
 
-      // Inner saucer rim
       ctx.beginPath();
       ctx.ellipse(0, 0, s.r * 0.68, s.r * 0.54, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#dedad0';
@@ -1483,13 +2140,11 @@
       ctx.stroke();
 
       if (s.full) {
-        // Delicious glossy wet cat food (ração úmida / sachê chunks + gravy!)
         ctx.beginPath();
         ctx.ellipse(0, 0, s.r * 0.58, s.r * 0.44, 0, 0, Math.PI * 2);
         ctx.fillStyle = '#7a4424';
         ctx.fill();
 
-        // Meaty chunks inside gravy
         const chunks = [[-5, -2], [4, -3], [0, 3], [-4, 4], [5, 2]];
         for (const [cx, cy] of chunks) {
           ctx.beginPath();
@@ -1497,13 +2152,11 @@
           ctx.fillStyle = '#9e5d34';
           ctx.fill();
         }
-        // Gloss highlight
         ctx.fillStyle = 'rgba(255, 232, 195, 0.6)';
         ctx.beginPath();
         ctx.arc(-3, -3, 1.8, 0, Math.PI * 2);
         ctx.fill();
 
-        // Gentle aroma steam wisps rising
         const steamOff = Math.sin(globalTime * 5 + s.x) * 2.5;
         ctx.strokeStyle = 'rgba(255, 250, 235, 0.78)';
         ctx.lineWidth = 1.6;
@@ -1515,28 +2168,24 @@
         ctx.quadraticCurveTo(4 - steamOff, -15, 5, -21);
         ctx.stroke();
       } else {
-        // Tiny licked-clean crumbs
         ctx.fillStyle = 'rgba(130, 78, 44, 0.45)';
         ctx.beginPath();
         ctx.arc(-3, 1, 1.5, 0, Math.PI * 2);
         ctx.arc(4, -1, 1.2, 0, Math.PI * 2);
         ctx.fill();
       }
-
       ctx.restore();
     }
   }
 
   function drawFurniture(ob) {
     ctx.save();
-    // Drop shadow on tiled floor
     ctx.fillStyle = 'rgba(32, 18, 12, 0.28)';
     ctx.beginPath();
     ctx.roundRect(ob.x + 6, ob.y + 8, ob.w, ob.h, 16);
     ctx.fill();
 
     if (ob.type === 'leather_sofa') {
-      // Reddish-brown tufted 2-seater leather sofa (facing right!)
       ctx.fillStyle = '#9c523c';
       ctx.beginPath();
       ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 22);
@@ -1545,7 +2194,6 @@
       ctx.strokeStyle = '#602c1d';
       ctx.stroke();
 
-      // Puffy tufted backrest on the left edge
       ctx.fillStyle = '#ad6048';
       ctx.beginPath();
       ctx.roundRect(ob.x + 6, ob.y + 12, 48, ob.h - 24, 16);
@@ -1554,7 +2202,6 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Leather tufting buttons
       ctx.fillStyle = '#6b3220';
       for (const by of [ob.y + 46, ob.y + 82, ob.y + 132, ob.y + 168]) {
         ctx.beginPath();
@@ -1562,7 +2209,6 @@
         ctx.fill();
       }
 
-      // Iconic BRIGHT ROYAL BLUE throw blanket draped over the seat!
       ctx.fillStyle = '#1b6fe8';
       ctx.beginPath();
       ctx.roundRect(ob.x + 52, ob.y + 22, ob.w - 58, ob.h - 44, 14);
@@ -1570,7 +2216,6 @@
       ctx.strokeStyle = '#114aa1';
       ctx.lineWidth = 2;
       ctx.stroke();
-      // Soft cloth folds on blue blanket
       ctx.strokeStyle = 'rgba(130, 190, 255, 0.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1578,7 +2223,6 @@
       ctx.quadraticCurveTo(ob.x + 95, ob.y + 100, ob.x + 76, ob.y + 162);
       ctx.stroke();
 
-      // Vibrant orange-red square cushion on top-right of sofa!
       ctx.fillStyle = '#ea572e';
       ctx.beginPath();
       ctx.roundRect(ob.x + 60, ob.y + 18, 48, 46, 8);
@@ -1587,7 +2231,6 @@
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // Striped blue/pink pillow resting on the lower armrest!
       ctx.save();
       ctx.translate(ob.x + 76, ob.y + ob.h - 28);
       ctx.rotate(-0.14);
@@ -1604,8 +2247,6 @@
       ctx.stroke();
       ctx.restore();
     } else if (ob.type === 'plaid_chair') {
-      // Lower-left BLACK ARMCHAIR with draped pinkish-white plaid cloth (poltrona preta com pano!)
-      // 1. Black armchair base, backrest & rounded arms
       ctx.fillStyle = '#24262b';
       ctx.beginPath();
       ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 20);
@@ -1614,7 +2255,6 @@
       ctx.strokeStyle = '#111216';
       ctx.stroke();
 
-      // Charcoal-black cushioned backrest on left & top armrest
       ctx.fillStyle = '#32363e';
       ctx.beginPath();
       ctx.roundRect(ob.x + 6, ob.y + 8, 36, ob.h - 16, 14);
@@ -1623,7 +2263,6 @@
       ctx.roundRect(ob.x + 12, ob.y + 6, ob.w - 22, 34, 12);
       ctx.fill();
 
-      // Soft white folded cloth draped over top armrest
       ctx.fillStyle = '#ece9e4';
       ctx.beginPath();
       ctx.roundRect(ob.x + 36, ob.y + 10, 68, 34, 8);
@@ -1632,7 +2271,6 @@
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // 2. Draped pinkish-white plaid cloth ("pano xadrez") thrown casually over seat & lower front!
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(ob.x + 14, ob.y + 42);
@@ -1644,7 +2282,6 @@
       ctx.fillStyle = '#ead4d7';
       ctx.fill();
 
-      // Clip plaid pattern inside the draped cloth only!
       ctx.save();
       ctx.clip();
       ctx.strokeStyle = 'rgba(138, 52, 66, 0.5)';
@@ -1668,7 +2305,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Orange cushion resting against upper-left corner of the black armchair!
       ctx.fillStyle = '#e5542d';
       ctx.beginPath();
       ctx.roundRect(ob.x + 8, ob.y + 10, 44, 38, 10);
@@ -1677,13 +2313,11 @@
       ctx.lineWidth = 2;
       ctx.stroke();
     } else if (ob.type === 'wood_cabinet') {
-      // Golden honey-wood cabinet/chest against the right wall!
       ctx.fillStyle = '#bf8e48';
       ctx.beginPath();
       ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 8);
       ctx.fill();
 
-      // Subtle vertical wood grain streaks
       ctx.strokeStyle = 'rgba(110, 72, 24, 0.22)';
       ctx.lineWidth = 2;
       for (let wx = ob.x + 14; wx < ob.x + ob.w - 10; wx += 14) {
@@ -1699,7 +2333,6 @@
       ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 8);
       ctx.stroke();
 
-      // Little black TV remote resting on top of the cabinet (exact photo detail!)
       ctx.fillStyle = '#242528';
       ctx.beginPath();
       ctx.roundRect(ob.x + 28, ob.y + 26, 36, 12, 3);
@@ -1776,7 +2409,7 @@
 
     ctx.beginPath();
     ctx.ellipse(yarn.x, yarn.y + 10, yarn.r, yarn.r * 0.55, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(35, 20, 12, 0.25)';
+    ctx.fillStyle = 'rgba(35, 20, 12, 0.22)';
     ctx.fill();
 
     ctx.translate(yarn.x, yarn.y);
@@ -1801,115 +2434,190 @@
     ctx.restore();
   }
 
-  function drawFishToy() {
-    if (!fishToy) return;
-    const isPlaying = Boolean(fishToy.holderId);
+  // Draw Plush Fish (Stage 1) OR Plush Toy Mouse (Stage 2)!
+  function drawPlayToy() {
+    if (!playToy) return;
+    const isPlaying = Boolean(playToy.holderId);
+    const isMouse = playToy.kind === 'mouse';
     const tailWag = isPlaying
       ? Math.sin(globalTime * 34) * 0.55
       : Math.sin(globalTime * 4) * 0.14;
 
     ctx.save();
-    ctx.translate(fishToy.x, fishToy.y);
+    ctx.translate(playToy.x, playToy.y);
 
-    // Subtle playful progress ring while a cat is playing with the fish!
     if (isPlaying) {
-      const pct = Math.max(0, Math.min(1, fishToy.playTimer / 2.4));
+      const pct = Math.max(0, Math.min(1, playToy.playTimer / 2.4));
       ctx.save();
       ctx.beginPath();
       ctx.arc(0, 0, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
-      ctx.strokeStyle = '#5ce1e6';
+      ctx.strokeStyle = isMouse ? '#ff85be' : '#5ce1e6';
       ctx.lineWidth = 3.5;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Floor shadow
     ctx.beginPath();
     ctx.ellipse(0, 9, 17, 7, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(35, 20, 12, 0.24)';
+    ctx.fillStyle = 'rgba(35, 20, 12, 0.22)';
     ctx.fill();
 
-    ctx.rotate(fishToy.angle);
+    ctx.rotate(playToy.angle);
 
-    // Flopping plush tail fin
-    ctx.save();
-    ctx.translate(-14, 0);
-    ctx.rotate(tailWag);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-11, -9);
-    ctx.quadraticCurveTo(-7, 0, -11, 9);
-    ctx.closePath();
-    ctx.fillStyle = '#ff8c3a';
-    ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = '#8c3d11';
-    ctx.stroke();
+    if (isMouse) {
+      // RATINHO DE BRINQUEDO (Cute plush toy mouse with pink ears, whiskers, wiggling pink tail & wind-up key!)
+      // Curly wiggling pink tail
+      ctx.save();
+      ctx.translate(-13, 0);
+      ctx.rotate(tailWag);
+      ctx.strokeStyle = '#f28eb8';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-9, -8, -14, 9, -21, 1);
+      ctx.stroke();
+      ctx.restore();
+
+      // Plump soft-grey plush teardrop mouse body
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.quadraticCurveTo(10, -11, -6, -10);
+      ctx.quadraticCurveTo(-16, -8, -15, 0);
+      ctx.quadraticCurveTo(-16, 8, -6, 10);
+      ctx.quadraticCurveTo(10, 11, 16, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#aeb6c2';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#4e5663';
+      ctx.stroke();
+
+      // Cute round grey ears with pink centers
+      for (const ey of [-8, 8]) {
+        ctx.beginPath();
+        ctx.arc(4, ey, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#aeb6c2';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#4e5663';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(4.5, ey, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#f7a6c8';
+        ctx.fill();
+      }
+
+      // Little wind-up key on its back (spins when played with!)
+      ctx.save();
+      ctx.translate(-5, 0);
+      ctx.rotate(isPlaying ? globalTime * 18 : 0.4);
+      ctx.strokeStyle = '#f2b705';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 4, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Cute beady eyes
+      ctx.fillStyle = '#1e2228';
+      ctx.beginPath();
+      ctx.arc(10, -3.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(10, 3.5, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pink button nose
+      ctx.beginPath();
+      ctx.arc(16, 0, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#f06c9b';
+      ctx.fill();
+
+      // Tiny whiskers
+      ctx.strokeStyle = '#4e5663';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(14, -2);
+      ctx.lineTo(18, -7);
+      ctx.moveTo(14, 2);
+      ctx.lineTo(18, 7);
+      ctx.stroke();
+    } else {
+      // PEIXINHO DE PELÚCIA (Stage 1)
+      ctx.save();
+      ctx.translate(-14, 0);
+      ctx.rotate(tailWag);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-11, -9);
+      ctx.quadraticCurveTo(-7, 0, -11, 9);
+      ctx.closePath();
+      ctx.fillStyle = '#ff8c3a';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#8c3d11';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.moveTo(-4, -9);
+      ctx.quadraticCurveTo(2, -16, 8, -8);
+      ctx.closePath();
+      ctx.fillStyle = '#38b6ba';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#1b5f63';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 16, 10, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff9f43';
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 16, 10, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#fff5e4';
+      ctx.fillRect(-6, -12, 5, 24);
+      ctx.fillStyle = '#4ecdc4';
+      ctx.fillRect(3, -12, 4.5, 24);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 16, 10, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#7a340e';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(11, -2.5, 2.7, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(11.6, -2.5, 1.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e1b18';
+      ctx.fill();
+
+      ctx.strokeStyle = '#7a340e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(13, 2, 3, 0.2, 1.8);
+      ctx.stroke();
+    }
+
     ctx.restore();
 
-    // Top dorsal fin
-    ctx.beginPath();
-    ctx.moveTo(-4, -9);
-    ctx.quadraticCurveTo(2, -16, 8, -8);
-    ctx.closePath();
-    ctx.fillStyle = '#38b6ba';
-    ctx.fill();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = '#1b5f63';
-    ctx.stroke();
-
-    // Plump plush fish body
-    ctx.beginPath();
-    ctx.ellipse(2, 0, 16, 10, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#ff9f43';
-    ctx.fill();
-
-    // Cute white & turquoise plush stripes
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(2, 0, 16, 10, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = '#fff5e4';
-    ctx.fillRect(-6, -12, 5, 24);
-    ctx.fillStyle = '#4ecdc4';
-    ctx.fillRect(3, -12, 4.5, 24);
-    ctx.restore();
-
-    // Plush body outline
-    ctx.beginPath();
-    ctx.ellipse(2, 0, 16, 10, 0, 0, Math.PI * 2);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#7a340e';
-    ctx.stroke();
-
-    // Cute button eye & stitched smile
-    ctx.beginPath();
-    ctx.arc(11, -2.5, 2.7, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(11.6, -2.5, 1.4, 0, Math.PI * 2);
-    ctx.fillStyle = '#1e1b18';
-    ctx.fill();
-
-    ctx.strokeStyle = '#7a340e';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(13, 2, 3, 0.2, 1.8);
-    ctx.stroke();
-
-    ctx.restore();
-
-    // Subtle label when lying free on the floor
     if (!isPlaying) {
       ctx.save();
       ctx.font = '800 9px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.strokeStyle = '#3a2212';
+      ctx.strokeStyle = isMouse ? '#334155' : '#3a2212';
       ctx.lineWidth = 2.4;
-      ctx.strokeText('PEIXE 🐟', fishToy.x, fishToy.y + 22);
+      const lbl = isMouse ? 'RATINHO 🐭' : 'PEIXE 🐟';
+      ctx.strokeText(lbl, playToy.x, playToy.y + 22);
       ctx.fillStyle = '#fffbf4';
-      ctx.fillText('PEIXE 🐟', fishToy.x, fishToy.y + 22);
+      ctx.fillText(lbl, playToy.x, playToy.y + 22);
       ctx.restore();
     }
   }
@@ -1979,19 +2687,17 @@
       );
     }
 
-    drawLivingRoom();
+    drawStage();
     drawPowerups();
     drawYarn();
-    if (fishToy && !fishToy.holderId) {
-      drawFishToy();
+    if (playToy && !playToy.holderId) {
+      drawPlayToy();
     }
 
-    // If lady is sleeping on bed, draw her FIRST so cats visibly climb RIGHT ON TOP OF HER!
     if (lady && lady.state === 'sleeping') {
       CatArt.drawLady(ctx, lady, globalTime);
     }
 
-    // Depth-sort standing actors (cats + walking/serving lady)
     const actors = cats.map((c) => ({ kind: 'cat', y: c.y, ref: c }));
     if (lady && lady.state !== 'sleeping') {
       actors.push({ kind: 'lady', y: lady.y + 6, ref: lady });
@@ -2003,20 +2709,20 @@
       else CatArt.drawLady(ctx, item.ref, globalTime);
     }
 
-    // Draw fish toy on top of paws when a cat is actively hugging & playing with it!
-    if (fishToy && fishToy.holderId) {
-      drawFishToy();
+    if (playToy && playToy.holderId) {
+      drawPlayToy();
     }
 
     drawFX();
     ctx.restore();
 
+    const stage = getStage();
     if (state === 'menu') {
-      CatArt.drawCatPortrait(portraitSophiaCtx, 'sophia', 160, 150, globalTime);
-      CatArt.drawCatPortrait(portraitAnitaCtx, 'anita', 160, 150, globalTime);
+      CatArt.drawCatPortrait(portraitP1Ctx, stage.chars[0], 160, 150, globalTime);
+      CatArt.drawCatPortrait(portraitP2Ctx, stage.chars[1], 160, 150, globalTime);
     } else if (state === 'playing' || state === 'paused') {
-      CatArt.drawCatPortrait(hudAvatarSophiaCtx, 'sophia', 54, 54, globalTime);
-      CatArt.drawCatPortrait(hudAvatarAnitaCtx, 'anita', 54, 54, globalTime);
+      CatArt.drawCatPortrait(hudAvatarP1Ctx, stage.chars[0], 54, 54, globalTime);
+      CatArt.drawCatPortrait(hudAvatarP2Ctx, stage.chars[1], 54, 54, globalTime);
     } else if (state === 'gameover') {
       CatArt.drawCatPortrait(winnerPortraitCtx, winnerId, 160, 150, globalTime);
     }
@@ -2047,7 +2753,7 @@
     keys[e.code] = false;
   });
 
-  // Touch joystick support (proper multi-touch identifier tracking for mobile!)
+  // Multi-touch joystick support
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   const joyZone = document.getElementById('joystick-zone');
   const joyKnob = document.getElementById('joystick-knob');
@@ -2112,13 +2818,24 @@
   }, { passive: false });
 
   // UI Event Wiring
+  document.querySelectorAll('#stage-toggle .stage-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentStageId = btn.dataset.stage;
+      document.querySelectorAll('#stage-toggle .stage-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      syncMenuUI();
+      GameAudio.ensureContext();
+      playCharVoice(CHAR_SPECS[getStage().chars[selectedSlot]]);
+    });
+  });
+
   document.querySelectorAll('.cat-card').forEach((card) => {
     card.addEventListener('click', () => {
-      selectedCat = card.dataset.cat;
+      selectedSlot = Number(card.dataset.slot);
       document.querySelectorAll('.cat-card').forEach((c) => c.classList.remove('selected'));
       card.classList.add('selected');
       GameAudio.ensureContext();
-      GameAudio.playMeow(selectedCat === 'anita');
+      playCharVoice(CHAR_SPECS[getStage().chars[selectedSlot]]);
     });
   });
 
@@ -2142,7 +2859,7 @@
 
   function startGame() {
     GameAudio.ensureContext();
-    GameAudio.playMeow(selectedCat === 'anita');
+    playCharVoice(CHAR_SPECS[getStage().chars[selectedSlot]]);
     GameAudio.startMusic();
     resetMatch();
     state = 'playing';
@@ -2192,8 +2909,8 @@
     e.currentTarget.textContent = on ? '🔊' : '🔇';
   });
 
-  // Initial background render of the real living room behind menu
-  resetMatch();
+  // Initial menu & living room preview
+  syncMenuUI();
   state = 'menu';
   requestAnimationFrame(loop);
 })();

@@ -15,25 +15,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div id="app">
     <!-- Top HUD (visible during gameplay) -->
     <header id="hud" class="hidden">
-      <div class="hud-card hud-p1" id="hud-sophia">
-        <canvas id="hud-avatar-sophia" width="54" height="54"></canvas>
+      <div class="hud-card hud-p1" id="hud-p1">
+        <canvas id="hud-avatar-p1" width="54" height="54"></canvas>
         <div class="hud-info">
           <div class="hud-name-row">
-            <span class="hud-name">Sophia Loren</span>
-            <span class="role-badge" id="badge-sophia">FUGINDO</span>
+            <span class="hud-name" id="hud-name-p1">Sophia Loren</span>
+            <span class="role-badge" id="badge-p1">FUGINDO</span>
           </div>
           <div class="hud-score-row">
-            <span class="hud-score" id="score-sophia">0</span>
+            <span class="hud-score" id="score-p1">0</span>
             <span class="hud-pts">pts</span>
           </div>
           <div class="dash-bar-wrap" title="Energia do Pulo (Dash)">
-            <div class="dash-bar" id="dash-sophia"></div>
+            <div class="dash-bar" id="dash-p1"></div>
           </div>
         </div>
       </div>
@@ -48,21 +48,21 @@
         </div>
       </div>
 
-      <div class="hud-card hud-p2" id="hud-anita">
+      <div class="hud-card hud-p2" id="hud-p2">
         <div class="hud-info hud-info-right">
           <div class="hud-name-row">
-            <span class="role-badge" id="badge-anita">PEGANDO</span>
-            <span class="hud-name">Anita</span>
+            <span class="role-badge" id="badge-p2">PEGANDO</span>
+            <span class="hud-name" id="hud-name-p2">Anita</span>
           </div>
           <div class="hud-score-row">
-            <span class="hud-score" id="score-anita">0</span>
+            <span class="hud-score" id="score-p2">0</span>
             <span class="hud-pts">pts</span>
           </div>
           <div class="dash-bar-wrap" title="Energia do Pulo (Dash)">
-            <div class="dash-bar" id="dash-anita"></div>
+            <div class="dash-bar" id="dash-p2"></div>
           </div>
         </div>
-        <canvas id="hud-avatar-anita" width="54" height="54"></canvas>
+        <canvas id="hud-avatar-p2" width="54" height="54"></canvas>
       </div>
     </header>
 
@@ -86,111 +86,113 @@
     </div>
 
     <!-- Start / Character Selection Overlay -->
-      <section id="screen-menu" class="overlay">
-        <div class="menu-panel">
-          <div class="title-badge">🐾 HORA DOS ZOOMIES! 🐾</div>
-          <h1 class="game-title">Sophia Loren <span>×</span> Anita</h1>
-          <p class="game-subtitle">Um pega-pega caótico pela sala de casa! Escolha sua gata e mostre quem manda no sofá.</p>
+    <section id="screen-menu" class="overlay">
+      <div class="menu-panel">
+        <div class="stage-picker" id="stage-toggle">
+          <button type="button" class="stage-btn active" data-stage="sala">🛋️ Fase 1: A Sala</button>
+          <button type="button" class="stage-btn" data-stage="cozinha">🍳 Fase 2: A Cozinha</button>
+        </div>
 
-          <div class="cat-picker">
-            <button class="cat-card selected" data-cat="sophia" id="pick-sophia" type="button">
-              <div class="cat-selected-tag">ESCOLHIDA ✓</div>
-              <canvas id="portrait-sophia" width="160" height="150"></canvas>
-              <h2>Sophia Loren</h2>
-              <p class="cat-coat">Tricolor • Elegante &amp; Fofinha</p>
-              <div class="cat-stats">
-                <div class="stat-row"><span>Velocidade</span><div class="stat-track"><div class="stat-fill" style="width: 82%"></div></div></div>
-                <div class="stat-row"><span>Bote / Pulo</span><div class="stat-track"><div class="stat-fill warm" style="width: 96%"></div></div></div>
-              </div>
-              <span class="cat-perk">✨ Pulo poderoso com maior alcance!</span>
-            </button>
+        <h1 class="game-title" id="menu-title">Sophia Loren <span>×</span> Anita</h1>
+        <p class="game-subtitle" id="menu-subtitle">Um pega-pega caótico pela sala de casa! Escolha sua gata e mostre quem manda no sofá.</p>
 
-            <button class="cat-card" data-cat="anita" id="pick-anita" type="button">
-              <div class="cat-selected-tag">ESCOLHIDA ✓</div>
-              <canvas id="portrait-anita" width="160" height="150"></canvas>
-              <h2>Anita</h2>
-              <p class="cat-coat">Frajola • Ligeira &amp; Sapeca</p>
-              <div class="cat-stats">
-                <div class="stat-row"><span>Velocidade</span><div class="stat-track"><div class="stat-fill" style="width: 96%"></div></div></div>
-                <div class="stat-row"><span>Recarga</span><div class="stat-track"><div class="stat-fill mint" style="width: 94%"></div></div></div>
-              </div>
-              <span class="cat-perk">⚡ Mais rápida e recarrega o pulo voando!</span>
-            </button>
-          </div>
-
-          <div class="options-row">
-            <div class="option-group">
-              <label>Modo de Jogo</label>
-              <div class="pill-toggle" id="mode-toggle">
-                <button type="button" class="pill-btn active" data-mode="1p">1 Jogador (vs IA)</button>
-                <button type="button" class="pill-btn" data-mode="2p">2 Jogadores (Local)</button>
-              </div>
+        <div class="cat-picker">
+          <button class="cat-card selected" data-slot="0" id="pick-p1" type="button">
+            <div class="cat-selected-tag">ESCOLHIDO ✓</div>
+            <canvas id="portrait-p1" width="160" height="150"></canvas>
+            <h2 id="card-name-p1">Sophia Loren</h2>
+            <p class="cat-coat" id="card-coat-p1">Tricolor • Elegante &amp; Fofinha</p>
+            <div class="cat-stats">
+              <div class="stat-row"><span>Velocidade</span><div class="stat-track"><div class="stat-fill" id="stat1-p1" style="width: 82%"></div></div></div>
+              <div class="stat-row"><span id="stat2-label-p1">Bote / Pulo</span><div class="stat-track"><div class="stat-fill warm" id="stat2-p1" style="width: 96%"></div></div></div>
             </div>
+            <span class="cat-perk" id="card-perk-p1">✨ Pulo poderoso com maior alcance!</span>
+          </button>
 
-            <div class="option-group" id="difficulty-group">
-              <label>Nível da outra gata</label>
-              <div class="pill-toggle" id="diff-toggle">
-                <button type="button" class="pill-btn" data-diff="easy">Soneca</button>
-                <button type="button" class="pill-btn active" data-diff="normal">Brincalhona</button>
-                <button type="button" class="pill-btn" data-diff="hard">Zoomies!</button>
-              </div>
+          <button class="cat-card" data-slot="1" id="pick-p2" type="button">
+            <div class="cat-selected-tag">ESCOLHIDO ✓</div>
+            <canvas id="portrait-p2" width="160" height="150"></canvas>
+            <h2 id="card-name-p2">Anita</h2>
+            <p class="cat-coat" id="card-coat-p2">Frajola • Ligeira &amp; Sapeca</p>
+            <div class="cat-stats">
+              <div class="stat-row"><span>Velocidade</span><div class="stat-track"><div class="stat-fill" id="stat1-p2" style="width: 96%"></div></div></div>
+              <div class="stat-row"><span id="stat2-label-p2">Recarga</span><div class="stat-track"><div class="stat-fill mint" id="stat2-p2" style="width: 94%"></div></div></div>
             </div>
-          </div>
-
-          <div class="how-to-play">
-            <div class="tip">🎮 <strong>Mover:</strong> WASD ou Setas <span id="p2-controls-hint" class="hidden">• <strong>P2:</strong> Setas + Enter</span></div>
-            <div class="tip">🐾 <strong>Pulo / Bote:</strong> Espaço (ou Shift)</div>
-            <div class="tip">🛏️ <strong>Cama:</strong> Suba na senhora para ela colocar <em>ração úmida</em> em 2 pires!</div>
-            <div class="tip">🐟 <strong>Brinquedo Peixe:</strong> Pegue o peixinho de pelúcia para brincar e ganhar pontos (pule para soltar)!</div>
-            <div class="tip">🧶 <strong>Sala Real:</strong> Chute o <em>Novelo</em>, use a <em>Fonte</em>, a <em>Caixa</em>, <em>Catnip</em> e o <em>Laser</em>!</div>
-          </div>
-
-          <button id="btn-start" class="btn-primary" type="button">
-            <span>🐾 Começar o Pega-Pega!</span>
+            <span class="cat-perk" id="card-perk-p2">⚡ Mais rápida e recarrega o pulo voando!</span>
           </button>
         </div>
-      </section>
 
-      <!-- Pause Overlay -->
-      <section id="screen-pause" class="overlay hidden">
-        <div class="modal-card">
-          <h2>⏸️ Pausa para um Cochilo</h2>
-          <p>As gatinhas pararam para lamber as patinhas.</p>
-          <div class="modal-actions">
-            <button id="btn-resume" class="btn-primary" type="button">Continuar</button>
-            <button id="btn-restart-pause" class="btn-secondary" type="button">Recomeçar</button>
-            <button id="btn-menu-pause" class="btn-ghost" type="button">Trocar de Gata</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Game Over Overlay -->
-      <section id="screen-gameover" class="overlay hidden">
-        <div class="modal-card gameover-card">
-          <div class="winner-crown">👑</div>
-          <canvas id="winner-portrait" width="160" height="150"></canvas>
-          <h2 id="gameover-title">Sophia Loren venceu!</h2>
-          <p id="gameover-subtitle">A rainha absoluta do sofá!</p>
-
-          <div class="final-scores">
-            <div class="final-score-box">
-              <span class="fs-label">Sophia Loren</span>
-              <strong id="final-sophia">0</strong>
-            </div>
-            <div class="final-score-box">
-              <span class="fs-label">Anita</span>
-              <strong id="final-anita">0</strong>
+        <div class="options-row">
+          <div class="option-group">
+            <label>Modo de Jogo</label>
+            <div class="pill-toggle" id="mode-toggle">
+              <button type="button" class="pill-btn active" data-mode="1p">1 Jogador (vs IA)</button>
+              <button type="button" class="pill-btn" data-mode="2p">2 Jogadores (Local)</button>
             </div>
           </div>
 
-          <div class="match-highlights" id="match-highlights"></div>
-
-          <div class="modal-actions">
-            <button id="btn-play-again" class="btn-primary" type="button">🐾 Jogar Novamente</button>
-            <button id="btn-change-cat" class="btn-secondary" type="button">Trocar de Gata</button>
+          <div class="option-group" id="difficulty-group">
+            <label>Nível do adversário</label>
+            <div class="pill-toggle" id="diff-toggle">
+              <button type="button" class="pill-btn" data-diff="easy">Soneca</button>
+              <button type="button" class="pill-btn active" data-diff="normal">Brincalhão</button>
+              <button type="button" class="pill-btn" data-diff="hard">Zoomies!</button>
+            </div>
           </div>
         </div>
-      </section>
+
+        <div class="how-to-play" id="how-to-play">
+          <div class="tip">🎮 <strong>Mover:</strong> WASD ou Setas <span id="p2-controls-hint" class="hidden">• <strong>P2:</strong> Setas + Enter</span> • <strong>Pulo:</strong> Espaço</div>
+          <div class="tip" id="stage-tip-1">🛏️ <strong>Cama:</strong> Suba na senhora para ela colocar <em>ração úmida</em> em 2 pires!</div>
+          <div class="tip" id="stage-tip-2">🐟 <strong>Brinquedo Peixe:</strong> Pegue o peixinho de pelúcia para brincar e ganhar pontos!</div>
+        </div>
+
+        <button id="btn-start" class="btn-primary" type="button">
+          <span>🐾 Começar o Pega-Pega!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="screen-pause" class="overlay hidden">
+      <div class="modal-card">
+        <h2>⏸️ Pausa para um Cochilo</h2>
+        <p>Hora de respirar um pouquinho antes de voltar à correria.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn-primary" type="button">Continuar</button>
+          <button id="btn-restart-pause" class="btn-secondary" type="button">Recomeçar</button>
+          <button id="btn-menu-pause" class="btn-ghost" type="button">Trocar Fase / Personagem</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="screen-gameover" class="overlay hidden">
+      <div class="modal-card gameover-card">
+        <div class="winner-crown">👑</div>
+        <canvas id="winner-portrait" width="160" height="150"></canvas>
+        <h2 id="gameover-title">Sophia Loren venceu!</h2>
+        <p id="gameover-subtitle">A rainha absoluta do sofá!</p>
+
+        <div class="final-scores">
+          <div class="final-score-box">
+            <span class="fs-label" id="final-label-p1">Sophia Loren</span>
+            <strong id="final-p1">0</strong>
+          </div>
+          <div class="final-score-box">
+            <span class="fs-label" id="final-label-p2">Anita</span>
+            <strong id="final-p2">0</strong>
+          </div>
+        </div>
+
+        <div class="match-highlights" id="match-highlights"></div>
+
+        <div class="modal-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">🐾 Jogar Novamente</button>
+          <button id="btn-change-cat" class="btn-secondary" type="button">Trocar Fase / Personagem</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Friendly rotate-to-landscape suggestion for iPhone portrait mode -->
@@ -203,9 +205,9 @@
     </div>
   </div>
 
-  <script src="audio.js?v=4"></script>
-  <script src="cats.js?v=4"></script>
-  <script src="game.js?v=4"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="cats.js?v=5"></script>
+  <script src="game.js?v=5"></script>
   <script>
     // Register offline Service Worker (PWA for iOS Safari & mobile browsers)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

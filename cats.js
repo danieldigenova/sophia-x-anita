@@ -20,6 +20,20 @@
       nose: '#d68a8a',
       outline: '#151615',
     },
+    banguela: {
+      dark: '#18191c',
+      sheen: '#2f333c',
+      earPink: '#554952',
+      eye: '#c6eb57',
+      nose: '#363236',
+      outline: '#0d0e10',
+    },
+    robo: {
+      body: '#f2f5f8',
+      ring: '#2d333d',
+      accent: '#38c8d8',
+      outline: '#1b1f26',
+    },
   };
 
   function drawWhiskers(ctx, cx, cy, scale, color) {
@@ -131,12 +145,170 @@
     // Soft warm backdrop circle
     ctx.beginPath();
     ctx.arc(cx, cy + 2 * scale, 56 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = catId === 'sophia' ? '#f7e6cc' : '#e4e8ec';
+    ctx.fillStyle =
+      catId === 'sophia'
+        ? '#f7e6cc'
+        : catId === 'anita'
+        ? '#e4e8ec'
+        : catId === 'banguela'
+        ? '#dce8e0'
+        : '#dff0f6';
     ctx.fill();
 
     ctx.translate(cx, cy + bob);
 
-    if (catId === 'sophia') {
+    if (catId === 'robo') {
+      // ROBOT VACUUM PORTRAIT
+      const spin = t * 10;
+      // Spinning side sweeper brushes
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * 34 * scale, 22 * scale);
+        ctx.rotate(spin * side);
+        ctx.strokeStyle = '#38c8d8';
+        ctx.lineWidth = 2.4 * scale;
+        ctx.lineCap = 'round';
+        for (let b = 0; b < 3; b++) {
+          const a = (b * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * 14 * scale, Math.sin(a) * 14 * scale);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Main circular bumper rim
+      ctx.beginPath();
+      ctx.arc(0, 2 * scale, 40 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = p.ring;
+      ctx.fill();
+      ctx.lineWidth = 2.4 * scale;
+      ctx.strokeStyle = p.outline;
+      ctx.stroke();
+
+      // Glossy white top shell
+      ctx.beginPath();
+      ctx.arc(0, 0, 34 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = p.body;
+      ctx.fill();
+      ctx.lineWidth = 2 * scale;
+      ctx.strokeStyle = '#b9c2ce';
+      ctx.stroke();
+
+      // Glowing cyan LED ring
+      ctx.beginPath();
+      ctx.arc(0, 0, 24 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38c8d8';
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke();
+
+      // Dark visor screen with cute digital eyes
+      ctx.fillStyle = '#1b222c';
+      ctx.beginPath();
+      ctx.roundRect(-19 * scale, -11 * scale, 38 * scale, 20 * scale, 9 * scale);
+      ctx.fill();
+
+      // Expressive glowing cyan LED eyes (^ ^)
+      ctx.strokeStyle = '#6cf4ff';
+      ctx.lineWidth = 2.8 * scale;
+      ctx.lineCap = 'round';
+      if (blink) {
+        ctx.beginPath();
+        ctx.moveTo(-12 * scale, -1 * scale);
+        ctx.lineTo(-5 * scale, -1 * scale);
+        ctx.moveTo(5 * scale, -1 * scale);
+        ctx.lineTo(12 * scale, -1 * scale);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-8.5 * scale, 1 * scale, 4.5 * scale, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(8.5 * scale, 1 * scale, 4.5 * scale, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      }
+
+      // Little LiDAR dome sensor button at bottom
+      ctx.beginPath();
+      ctx.arc(0, 17 * scale, 5.5 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = '#38c8d8';
+      ctx.fill();
+      ctx.strokeStyle = '#1b222c';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.stroke();
+    } else if (catId === 'banguela') {
+      // BANGUELA (Chubby All-Black Cat!)
+      // Extra-round fluffy black chubby body/shoulders
+      ctx.beginPath();
+      ctx.ellipse(0, 34 * scale, 44 * scale, 29 * scale, 0, Math.PI, Math.PI * 2);
+      ctx.fillStyle = p.dark;
+      ctx.fill();
+      ctx.lineWidth = 2.2 * scale;
+      ctx.strokeStyle = p.outline;
+      ctx.stroke();
+
+      // Subtle glossy sheen on round chest
+      ctx.beginPath();
+      ctx.ellipse(-8 * scale, 27 * scale, 18 * scale, 10 * scale, -0.15, 0, Math.PI * 2);
+      ctx.fillStyle = p.sheen;
+      ctx.fill();
+
+      // Cute plump black paws peeking at bottom
+      for (const px of [-20, 20]) {
+        ctx.beginPath();
+        ctx.ellipse(px * scale, 35 * scale, 11.5 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = p.dark;
+        ctx.fill();
+        ctx.lineWidth = 1.8 * scale;
+        ctx.strokeStyle = '#383d46';
+        ctx.stroke();
+      }
+
+      // Ears (wide expressive Toothless-like black ears)
+      drawEar(ctx, -25 * scale, -25 * scale, -0.38, 23 * scale, p.dark, p.earPink, p.outline);
+      drawEar(ctx, 25 * scale, -25 * scale, 0.38, 23 * scale, p.dark, p.earPink, p.outline);
+
+      // Chubby round black head
+      ctx.beginPath();
+      ctx.ellipse(0, -2 * scale, 36 * scale, 29 * scale, 0, 0, Math.PI * 2);
+      ctx.fillStyle = p.dark;
+      ctx.fill();
+      ctx.lineWidth = 2.2 * scale;
+      ctx.strokeStyle = p.outline;
+      ctx.stroke();
+
+      // Soft forehead sheen
+      ctx.beginPath();
+      ctx.ellipse(-9 * scale, -18 * scale, 11 * scale, 4.5 * scale, -0.25, 0, Math.PI * 2);
+      ctx.fillStyle = p.sheen;
+      ctx.fill();
+
+      // Huge bright yellow-green Banguela eyes!
+      drawEyes(ctx, 0, -4 * scale, scale * 1.18, p.eye, blink, true, false, t);
+
+      // Little dark nose
+      ctx.beginPath();
+      ctx.moveTo(-3.8 * scale, 6 * scale);
+      ctx.lineTo(3.8 * scale, 6 * scale);
+      ctx.lineTo(0, 10 * scale);
+      ctx.closePath();
+      ctx.fillStyle = p.nose;
+      ctx.fill();
+
+      // Cute subtle cat smile
+      ctx.beginPath();
+      ctx.moveTo(0, 10 * scale);
+      ctx.quadraticCurveTo(-5 * scale, 15 * scale, -10 * scale, 12 * scale);
+      ctx.moveTo(0, 10 * scale);
+      ctx.quadraticCurveTo(5 * scale, 15 * scale, 10 * scale, 12 * scale);
+      ctx.strokeStyle = '#5c626e';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      drawWhiskers(ctx, 0, 9 * scale, scale * 1.02, '#4a4f59');
+    } else if (catId === 'sophia') {
       // Fluffy shoulders & cream chest
       ctx.beginPath();
       ctx.ellipse(0, 34 * scale, 40 * scale, 26 * scale, 0, Math.PI, Math.PI * 2);
@@ -317,14 +489,20 @@
     ctx.restore();
   }
 
-  // In-game Top-Down / 3/4 Animated Cat Sprite
+  // In-game Top-Down / 3/4 Animated Sprite (Cats + Robot Vacuum!)
   function drawCatSprite(ctx, cat, t) {
+    if (cat.id === 'robo') {
+      drawRobotSprite(ctx, cat, t);
+      return;
+    }
+
     const p = PALETTE[cat.id];
     const speed = Math.hypot(cat.vx, cat.vy);
     const moving = speed > 15;
     const facingLeft = Math.cos(cat.angle) < -0.15;
     const isSophia = cat.id === 'sophia';
-    const scale = isSophia ? 1.06 : 0.96;
+    const isBanguela = cat.id === 'banguela';
+    const scale = isBanguela ? 1.16 : isSophia ? 1.06 : 0.96;
 
     ctx.save();
     ctx.translate(cat.x, cat.y);
@@ -403,16 +581,16 @@
     for (const paw of paws) {
       ctx.beginPath();
       ctx.ellipse(paw.x, paw.y, 5.2, 3.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = p.cream;
+      ctx.fillStyle = isBanguela ? p.dark : p.cream;
       ctx.fill();
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = p.outline;
+      ctx.strokeStyle = isBanguela ? '#3d424c' : p.outline;
       ctx.stroke();
     }
 
-    // Body oval
+    // Body oval (extra plump for Banguela!)
     ctx.beginPath();
-    ctx.ellipse(-2, 4, 20, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(-2, 4, isBanguela ? 22 : 20, isBanguela ? 16.5 : 14, 0, 0, Math.PI * 2);
     ctx.fillStyle = p.dark;
     ctx.fill();
 
@@ -435,6 +613,12 @@
       ctx.ellipse(12, 7, 7, 6, 0, 0, Math.PI * 2);
       ctx.fillStyle = p.cream;
       ctx.fill();
+    } else if (isBanguela) {
+      // Subtle glossy sheen on Banguela's plump all-black back
+      ctx.beginPath();
+      ctx.ellipse(-5, -2, 11, 5.5, -0.2, 0, Math.PI * 2);
+      ctx.fillStyle = p.sheen;
+      ctx.fill();
     } else {
       // Anita white chest bib peek
       ctx.beginPath();
@@ -445,7 +629,7 @@
 
     // Body outline
     ctx.beginPath();
-    ctx.ellipse(-2, 4, 20, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(-2, 4, isBanguela ? 22 : 20, isBanguela ? 16.5 : 14, 0, 0, Math.PI * 2);
     ctx.lineWidth = 2.1;
     ctx.strokeStyle = p.outline;
     ctx.stroke();
@@ -460,7 +644,7 @@
 
     // Head circle
     ctx.beginPath();
-    ctx.ellipse(0, 0, 15.5, 13.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, isBanguela ? 16.5 : 15.5, isBanguela ? 14 : 13.5, 0, 0, Math.PI * 2);
     ctx.fillStyle = p.dark;
     ctx.fill();
 
@@ -485,6 +669,12 @@
       ctx.ellipse(1, 6, 10, 6.2, 0, 0, Math.PI * 2);
       ctx.fillStyle = p.cream;
       ctx.fill();
+    } else if (isBanguela) {
+      // Subtle glossy highlight on black forehead
+      ctx.beginPath();
+      ctx.ellipse(-4, -7, 5, 2.2, -0.2, 0, Math.PI * 2);
+      ctx.fillStyle = p.sheen;
+      ctx.fill();
     } else {
       // Anita white nose-bridge triangle
       ctx.beginPath();
@@ -498,16 +688,16 @@
 
     // Head outline
     ctx.beginPath();
-    ctx.ellipse(0, 0, 15.5, 13.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, isBanguela ? 16.5 : 15.5, isBanguela ? 14 : 13.5, 0, 0, Math.PI * 2);
     ctx.lineWidth = 2;
     ctx.strokeStyle = p.outline;
     ctx.stroke();
 
     const blink = (t + (isSophia ? 0.5 : 2.2)) % 4.5 < 0.12 && !cat.isIt;
-    const excited = cat.isIt || cat.catnipTimer > 0 || cat.dashActive > 0;
-    drawEyes(ctx, 1, -1, 0.5, p.eye, blink, excited, cat.stunTimer > 0, t);
+    const excited = cat.isIt || cat.catnipTimer > 0 || cat.dashActive > 0 || isBanguela;
+    drawEyes(ctx, 1, -1, isBanguela ? 0.56 : 0.5, p.eye, blink, excited, cat.stunTimer > 0, t);
 
-    // Tiny pink nose
+    // Tiny nose
     ctx.beginPath();
     ctx.moveTo(-1, 3.5);
     ctx.lineTo(3, 3.5);
@@ -516,7 +706,7 @@
     ctx.fillStyle = p.nose;
     ctx.fill();
 
-    drawWhiskers(ctx, 1, 4.5, 0.48, '#26211e');
+    drawWhiskers(ctx, 1, 4.5, 0.48, isBanguela ? '#4c515c' : '#26211e');
     ctx.restore(); // end head
     ctx.restore(); // end sprite transform
 
@@ -548,6 +738,155 @@
     ctx.fill();
     ctx.fillStyle = '#fffbf4';
     ctx.fillText(label, cat.x, cat.y + 34);
+    ctx.restore();
+  }
+
+  // Expressive Top-Down Robot Vacuum Sprite ("Aspirador Robô")
+  function drawRobotSprite(ctx, robo, t) {
+    const p = PALETTE.robo;
+    const speed = Math.hypot(robo.vx, robo.vy);
+    const spinRate = speed > 20 ? 18 : 6;
+    const ledColor =
+      robo.catnipTimer > 0
+        ? `hsl(${(t * 280) % 360}, 95%, 58%)`
+        : robo.isIt
+        ? '#ff4d4d'
+        : '#38c8d8';
+
+    ctx.save();
+    ctx.translate(robo.x, robo.y);
+
+    if (robo.hiddenTimer > 0) ctx.globalAlpha = 0.35;
+
+    // Turbo / Catnip glow aura
+    if (robo.catnipTimer > 0) {
+      ctx.save();
+      const hue = (t * 280) % 360;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32 + Math.sin(t * 16) * 3, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${hue}, 90%, 60%, 0.22)`;
+      ctx.fill();
+      ctx.strokeStyle = `hsla(${(hue + 60) % 360}, 95%, 55%, 0.85)`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Tagging ring ("PEGANDO!")
+    if (robo.isIt) {
+      ctx.save();
+      const pulse = 1 + Math.sin(t * 10) * 0.08;
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 29 * pulse, 21 * pulse, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(229, 89, 89, 0.85)';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -t * 32;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ground shadow
+    ctx.beginPath();
+    ctx.ellipse(0, 10, 23, 16, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(30, 36, 44, 0.24)';
+    ctx.fill();
+
+    // Rotate vacuum toward travel angle
+    ctx.save();
+    ctx.rotate(robo.angle);
+
+    // Spinning front-side sweeper brushes!
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(14, side * 16);
+      ctx.rotate(t * spinRate * side);
+      ctx.strokeStyle = '#38c8d8';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      for (let b = 0; b < 3; b++) {
+        const a = (b * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Outer bumper chassis
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.fillStyle = p.ring;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = p.outline;
+    ctx.stroke();
+
+    // Front bumper arc highlight
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, -Math.PI * 0.42, Math.PI * 0.42);
+    ctx.strokeStyle = '#535c6b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // White top disc
+    ctx.beginPath();
+    ctx.arc(-1, 0, 17, 0, Math.PI * 2);
+    ctx.fillStyle = p.body;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#bcc5d1';
+    ctx.stroke();
+
+    // Glowing LED ring
+    ctx.beginPath();
+    ctx.arc(-1, 0, 12, 0, Math.PI * 2);
+    ctx.strokeStyle = ledColor;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // LiDAR turret / cute digital face on top
+    ctx.beginPath();
+    ctx.arc(-2, 0, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#222832';
+    ctx.fill();
+    ctx.fillStyle = ledColor;
+    ctx.beginPath();
+    ctx.arc(2, -3, 1.8, 0, Math.PI * 2);
+    ctx.arc(2, 3, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Dizzy stars if stunned
+    if (robo.stunTimer > 0) {
+      ctx.save();
+      ctx.translate(0, -28);
+      for (let i = 0; i < 3; i++) {
+        const a = t * 6 + (i * Math.PI * 2) / 3;
+        ctx.fillStyle = '#f2b705';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 16, Math.sin(a) * 6, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Name tag underneath
+    ctx.save();
+    ctx.font = '700 11px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    const label = robo.controlLabel ? `${robo.name} (${robo.controlLabel})` : robo.name;
+    const tw = ctx.measureText(label).width + 12;
+    ctx.fillStyle = robo.isIt ? 'rgba(229, 89, 89, 0.9)' : 'rgba(34, 42, 52, 0.8)';
+    ctx.beginPath();
+    ctx.roundRect(-tw / 2, 22, tw, 17, 9);
+    ctx.fill();
+    ctx.fillStyle = '#fffbf4';
+    ctx.fillText(label, 0, 34);
+    ctx.restore();
+
     ctx.restore();
   }
 

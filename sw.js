@@ -1,12 +1,12 @@
 // Offline Service Worker for Sophia Loren x Anita PWA
-const CACHE_NAME = 'sophia-x-anita-v4';
+const CACHE_NAME = 'sophia-x-anita-v5';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=4',
-  './audio.js?v=4',
-  './cats.js?v=4',
-  './game.js?v=4',
+  './styles.css?v=5',
+  './audio.js?v=5',
+  './cats.js?v=5',
+  './game.js?v=5',
   './manifest.json',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

@@ -235,6 +235,46 @@
     });
   }
 
+  function playRobotBeep() {
+    if (!enabled) return;
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    [660, 990].forEach((freq, i) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.075);
+      gain.gain.setValueAtTime(0.06, now + i * 0.075);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.08);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now + i * 0.075);
+      osc.stop(now + i * 0.075 + 0.09);
+    });
+  }
+
+  function playMouseSqueak() {
+    if (!enabled) return;
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    [0, 0.09].forEach((offset) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1150, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(1850, now + offset + 0.045);
+      osc.frequency.exponentialRampToValueAtTime(1050, now + offset + 0.08);
+      gain.gain.setValueAtTime(0.08, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.085);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.09);
+    });
+  }
+
   function playWin() {
     if (!enabled) return;
     const ac = ensureContext();
@@ -302,6 +342,8 @@
     playServeFood,
     playNom,
     playFishSqueak,
+    playRobotBeep,
+    playMouseSqueak,
     playWin,
     startMusic,
     stopMusic,
