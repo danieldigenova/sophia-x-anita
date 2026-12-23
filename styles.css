@@ -622,7 +622,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  align-self: flex-end;
+  padding: 4px 8px 16px;
 }
 
 #joystick-zone {
@@ -713,16 +714,20 @@ body {
   }
 }
 
-/* Mobile landscape optimization (Android phone horizontal screen) */
+/* Mobile landscape optimization (Android/iPhone horizontal screen) */
 @media (max-height: 520px) {
   body {
-    padding: 4px 6px;
+    height: 100dvh;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
   #app {
+    height: 100%;
     gap: 4px;
     max-width: 100%;
+    justify-content: center;
   }
   #hud {
+    flex: 0 0 auto;
     grid-template-columns: 1fr auto 1fr;
     padding: 3px 10px;
     border-radius: 12px;
@@ -774,10 +779,13 @@ body {
     font-size: 0.75rem;
   }
   #play-area {
-    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 10px;
   }
   #stage-wrap {
-    max-width: min(960px, calc((100dvh - 58px) * 1.6));
+    max-height: calc(100dvh - 66px);
+    max-width: min(960px, calc((100dvh - 66px) * 1.6));
     border-width: 2px;
     border-radius: 14px;
   }

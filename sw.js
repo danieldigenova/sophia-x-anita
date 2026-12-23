@@ -1,12 +1,12 @@
-// Offline Service Worker for Sophia Loren x Anita PWA (iOS & Android Web App)
-const CACHE_NAME = 'sophia-x-anita-v2';
+// Offline Service Worker for Sophia Loren x Anita PWA
+const CACHE_NAME = 'sophia-x-anita-v3';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './audio.js',
-  './cats.js',
-  './game.js',
+  './styles.css?v=3',
+  './audio.js?v=3',
+  './cats.js?v=3',
+  './game.js?v=3',
   './manifest.json',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
@@ -29,11 +29,11 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first for fresh updates, with instant offline cache fallback
+// Always revalidate fresh files when online; fallback to cache offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const clone = response.clone();
