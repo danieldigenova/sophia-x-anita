@@ -381,6 +381,13 @@
       bubbleCooldown: 1.5,
       aiWanderAngle: Math.random() * Math.PI * 2,
       aiWanderTimer: 0,
+      aiBypassSide: 0,
+      aiBypassTimer: 0,
+      aiStuckTimer: 0,
+      aiCheckX: x,
+      aiCheckY: y,
+      aiEscapeTimer: 0,
+      aiEscapeAngle: 0,
     };
   }
 
@@ -700,21 +707,177 @@
     }
   }
 
+  // Segment vs Expanded Rectangle intersection (for smart AI obstacle routing!)
+  function segmentIntersectsRect(x1, y1, x2, y2, rect, pad = 18) {
+    const minX = rect.x - pad;
+    const maxX = rect.x + rect.w + pad;
+    const minY = rect.y - pad;
+    const maxY = rect.y + rect.h + pad;
+
+    let t0 = 0;
+    let t1 = 1;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const checks = [
+      [-dx, x1 - minX],
+      [dx, maxX - x1],
+      [-dy, y1 - minY],
+      [dy, maxY - y1],
+    ];
+    for (const [p, q] of checks) {
+      if (Math.abs(p) < 1e-6) {
+        if (q < 0) return false;
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) return false;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return false;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  function isPointWalkable(px, py, radius, obstacles) {
+    if (px < 34 + radius || px > W - 34 - radius || py < 50 + radius || py > H - 30 - radius) {
+      return false;
+    }
+    for (const ob of obstacles) {
+      if (
+        px > ob.x - radius &&
+        px < ob.x + ob.w + radius &&
+        py > ob.y - radius &&
+        py < ob.y + ob.h + radius
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Pick a clean detour waypoint around the closest blocking obstacle (e.g. kitchen counter or table!)
+  function routeAroundObstacles(cat, goalX, goalY, obstacles) {
+    const pad = cat.radius + 10;
+    let blocking = null;
+    let closestDist = Infinity;
+
+    for (const ob of obstacles) {
+      if (segmentIntersectsRect(cat.x, cat.y, goalX, goalY, ob, pad)) {
+        const cx = ob.x + ob.w / 2;
+        const cy = ob.y + ob.h / 2;
+        const d = Math.hypot(cx - cat.x, cy - cat.y);
+        if (d < closestDist) {
+          closestDist = d;
+          blocking = ob;
+        }
+      }
+    }
+    if (!blocking) return { x: goalX, y: goalY, blocked: false };
+
+    const clear = cat.radius + 22;
+    const leftX = blocking.x - clear;
+    const rightX = blocking.x + blocking.w + clear;
+    const topY = blocking.y - clear;
+    const botY = blocking.y + blocking.h + clear;
+    const midX = blocking.x + blocking.w / 2;
+    const midY = blocking.y + blocking.h / 2;
+
+    // Candidate detour points around the obstacle (left/right passages + corners)
+    const candidates = [
+      { x: leftX, y: midY, side: -1 },
+      { x: rightX, y: midY, side: 1 },
+      { x: leftX, y: topY, side: -1 },
+      { x: rightX, y: topY, side: 1 },
+      { x: leftX, y: botY, side: -1 },
+      { x: rightX, y: botY, side: 1 },
+      { x: midX, y: topY, side: 0 },
+      { x: midX, y: botY, side: 0 },
+    ];
+
+    let best = null;
+    let bestScore = Infinity;
+
+    for (const wp of candidates) {
+      if (!isPointWalkable(wp.x, wp.y, cat.radius + 4, obstacles)) continue;
+      // Skip waypoints that are still blocked by this same obstacle from our current position
+      if (segmentIntersectsRect(cat.x, cat.y, wp.x, wp.y, blocking, cat.radius - 2)) continue;
+
+      let score = Math.hypot(wp.x - cat.x, wp.y - cat.y) + Math.hypot(goalX - wp.x, goalY - wp.y);
+      // Slight hysteresis preference for the already-chosen side so AI never oscillates in the middle!
+      if (cat.aiBypassTimer > 0 && wp.side !== 0 && wp.side === cat.aiBypassSide) {
+        score -= 70;
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        best = wp;
+      }
+    }
+
+    if (best) {
+      if (best.side !== 0) {
+        cat.aiBypassSide = best.side;
+        cat.aiBypassTimer = 1.25;
+      }
+      return { x: best.x, y: best.y, blocked: true };
+    }
+    return { x: goalX, y: goalY, blocked: true };
+  }
+
   function getAIInput(cat, other, dt) {
     const stage = getStage();
     const diffMul = difficulty === 'easy' ? 0.78 : difficulty === 'hard' ? 1.04 : 0.92;
     let tx = 0;
     let ty = 0;
     let wantDash = false;
+    let goalX = null;
+    let goalY = null;
+
+    if (cat.aiBypassTimer > 0) cat.aiBypassTimer = Math.max(0, cat.aiBypassTimer - dt);
+    if (cat.aiEscapeTimer > 0) cat.aiEscapeTimer = Math.max(0, cat.aiEscapeTimer - dt);
+
+    // Stuck failsafe: if AI barely moved for 0.45s while trying to run, pick a clean side escape!
+    if (cat.toyPlayTimer <= 0 && cat.stunTimer <= 0) {
+      cat.aiStuckTimer += dt;
+      if (cat.aiStuckTimer >= 0.45) {
+        const moved = Math.hypot(cat.x - cat.aiCheckX, cat.y - cat.aiCheckY);
+        cat.aiCheckX = cat.x;
+        cat.aiCheckY = cat.y;
+        cat.aiStuckTimer = 0;
+        if (moved < 20) {
+          // Steer strongly toward the nearer horizontal open passage (left or right side of room)
+          const goLeft = cat.x < W / 2;
+          cat.aiBypassSide = goLeft ? -1 : 1;
+          cat.aiBypassTimer = 1.6;
+          cat.aiEscapeAngle = goLeft ? Math.PI : 0;
+          cat.aiEscapeTimer = 0.45;
+        }
+      }
+    } else {
+      cat.aiStuckTimer = 0;
+      cat.aiCheckX = cat.x;
+      cat.aiCheckY = cat.y;
+    }
+
+    if (cat.aiEscapeTimer > 0) {
+      return {
+        x: Math.cos(cat.aiEscapeAngle) * diffMul,
+        y: Math.sin(cat.aiEscapeAngle) * diffMul,
+        dash: false,
+      };
+    }
 
     if (laserDot && laserDot.ownerId !== cat.id) {
-      const dx = laserDot.x - cat.x;
-      const dy = laserDot.y - cat.y;
+      const wp = routeAroundObstacles(cat, laserDot.x, laserDot.y, stage.obstacles);
+      const dx = wp.x - cat.x;
+      const dy = wp.y - cat.y;
       const dist = Math.hypot(dx, dy) || 1;
       return {
         x: (dx / dist) * diffMul,
         y: (dy / dist) * diffMul,
-        dash: dist < 130 && Math.random() < 0.05,
+        dash: !wp.blocked && dist < 130 && Math.random() < 0.05,
       };
     }
 
@@ -757,8 +920,8 @@
     }
 
     if (bestSaucer && distToOther > 115) {
-      tx = bestSaucer.x - cat.x;
-      ty = bestSaucer.y - cat.y;
+      goalX = bestSaucer.x;
+      goalY = bestSaucer.y;
     } else if (
       playToy &&
       !playToy.holderId &&
@@ -767,25 +930,23 @@
       distToOther > 160 &&
       !cat.isIt
     ) {
-      tx = playToy.x - cat.x;
-      ty = playToy.y - cat.y;
+      goalX = playToy.x;
+      goalY = playToy.y;
     } else if (cat.isIt) {
       if (bestPowerup && bestPDist < 120 && distToOther > 170) {
-        tx = bestPowerup.x - cat.x;
-        ty = bestPowerup.y - cat.y;
+        goalX = bestPowerup.x;
+        goalY = bestPowerup.y;
       } else {
         const lead = difficulty === 'hard' ? 0.25 : difficulty === 'normal' ? 0.14 : 0.0;
-        tx = other.x + other.vx * lead - cat.x;
-        ty = other.y + other.vy * lead - cat.y;
-        if (distToOther < 165 && distToOther > 52 && cat.dashReady <= 0) {
-          wantDash = Math.random() < (difficulty === 'easy' ? 0.03 : 0.09);
-        }
+        goalX = Math.max(60, Math.min(W - 60, other.x + other.vx * lead));
+        goalY = Math.max(70, Math.min(H - 60, other.y + other.vy * lead));
       }
     } else {
       if (bestPowerup && distToOther > 170) {
-        tx = bestPowerup.x - cat.x;
-        ty = bestPowerup.y - cat.y;
+        goalX = bestPowerup.x;
+        goalY = bestPowerup.y;
       } else {
+        // Fleeing: compute safe flee direction + avoid walls
         tx = -dxToOther / distToOther;
         ty = -dyToOther / distToOther;
 
@@ -798,25 +959,37 @@
         tx += Math.cos(globalTime * 2.1 + (cat.id === stage.chars[1] ? 2 : 0)) * 0.28;
         ty += Math.sin(globalTime * 1.9) * 0.28;
 
+        // Project flee target ahead so fleeing AI also routes cleanly around the counter & table!
+        const flen = Math.hypot(tx, ty) || 1;
+        goalX = Math.max(75, Math.min(W - 75, cat.x + (tx / flen) * 170));
+        goalY = Math.max(75, Math.min(H - 65, cat.y + (ty / flen) * 170));
+
         if (distToOther < 130 && cat.dashReady <= 0) {
           wantDash = Math.random() < (difficulty === 'easy' ? 0.03 : 0.12);
         }
       }
     }
 
-    // Smooth obstacle steering around counters, table, fridge, sofa, etc.
+    if (goalX !== null && goalY !== null) {
+      const routed = routeAroundObstacles(cat, goalX, goalY, stage.obstacles);
+      tx = routed.x - cat.x;
+      ty = routed.y - cat.y;
+      // Only dash to catch the runner when we have a clear path (not into the counter!)
+      if (cat.isIt && !routed.blocked && distToOther < 165 && distToOther > 52 && cat.dashReady <= 0) {
+        wantDash = Math.random() < (difficulty === 'easy' ? 0.03 : 0.09);
+      }
+    }
+
+    // Gentle local cushion so AI doesn't scrape edges of obstacles
     for (const ob of stage.obstacles) {
       const closestX = Math.max(ob.x, Math.min(cat.x, ob.x + ob.w));
       const closestY = Math.max(ob.y, Math.min(cat.y, ob.y + ob.h));
       const ox = cat.x - closestX;
       const oy = cat.y - closestY;
       const dist = Math.hypot(ox, oy) || 1;
-      if (dist < 44) {
-        tx += (ox / dist) * 1.45;
-        ty += (oy / dist) * 1.45;
-        // Slight tangent slide so AI never stalls on wide counter
-        tx += (-oy / dist) * 0.4;
-        ty += (ox / dist) * 0.4;
+      if (dist < cat.radius + 14) {
+        tx += (ox / dist) * 65;
+        ty += (oy / dist) * 65;
       }
     }
 
