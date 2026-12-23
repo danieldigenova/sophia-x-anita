@@ -382,7 +382,7 @@
       aiWanderAngle: Math.random() * Math.PI * 2,
       aiWanderTimer: 0,
       aiPath: [],
-      aiPathTimer: 0,
+      aiCommitTimer: 0,
     };
   }
 
@@ -859,24 +859,31 @@
   }
 
   function getNextSteerPoint(cat, goalX, goalY, obstacles, dt) {
-    // Fast path: direct clear line-of-sight!
+    // Fast path: direct clear line-of-sight! Immediately cancel any detour and chase directly.
     if (hasLineOfSight(cat.x, cat.y, goalX, goalY, obstacles, cat.radius + 4)) {
       cat.aiPath = [];
+      cat.aiCommitTimer = 0;
       return { x: goalX, y: goalY, blocked: false };
     }
 
-    cat.aiPathTimer -= dt;
-    if (cat.aiPathTimer <= 0 || !cat.aiPath || cat.aiPath.length === 0) {
-      cat.aiPath = computeGridPath(cat.x, cat.y, goalX, goalY);
-      cat.aiPathTimer = 0.18;
-    }
+    if (cat.aiCommitTimer > 0) cat.aiCommitTimer = Math.max(0, cat.aiCommitTimer - dt);
 
     // Drop waypoints we've already reached
-    while (cat.aiPath.length > 1 && Math.hypot(cat.aiPath[0].x - cat.x, cat.aiPath[0].y - cat.y) < 22) {
+    while (cat.aiPath && cat.aiPath.length > 1 && Math.hypot(cat.aiPath[0].x - cat.x, cat.aiPath[0].y - cat.y) < 26) {
       cat.aiPath.shift();
     }
 
-    // String-pull: skip ahead to the farthest waypoint along the path that has direct clear LOS!
+    // Check if our committed detour around the obstacle is still valid
+    // (Prevents flip-flopping left/right when the player wiggles on the other side of the counter!)
+    const pathEnd = cat.aiPath && cat.aiPath.length > 0 ? cat.aiPath[cat.aiPath.length - 1] : null;
+    const goalDriftedFar = !pathEnd || Math.hypot(pathEnd.x - goalX, pathEnd.y - goalY) > 280;
+
+    if (!cat.aiPath || cat.aiPath.length <= 1 || cat.aiCommitTimer <= 0 || goalDriftedFar) {
+      cat.aiPath = computeGridPath(cat.x, cat.y, goalX, goalY);
+      cat.aiCommitTimer = 2.4;
+    }
+
+    // String-pull: skip ahead to the farthest waypoint along the committed path with clear LOS
     let target = cat.aiPath[0] || { x: goalX, y: goalY };
     for (let i = Math.min(cat.aiPath.length - 1, 5); i >= 1; i--) {
       const wp = cat.aiPath[i];
