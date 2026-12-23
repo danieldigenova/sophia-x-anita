@@ -1,0 +1,7 @@
+# Android build artifacts & private signing keystore
+android/build/
+android/assets/
+android/*.keystore
+
+# Redundant local drag-and-drop bundle (root already has the full PWA)
+ios-pwa/

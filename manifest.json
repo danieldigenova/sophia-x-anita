@@ -1,0 +1,26 @@
+{
+  "name": "Sophia Loren × Anita — Pega-Pega Felino!",
+  "short_name": "Sophia x Anita",
+  "description": "Jogo de pega-pega entre as gatinhas Sophia Loren e Anita pela sala de casa!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#eadac3",
+  "theme_color": "#e07a3c",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

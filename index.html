@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sophia x Anita" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#e07a3c" />
+  <title>Sophia Loren × Anita — Pega-Pega Felino!</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD (visible during gameplay) -->
+    <header id="hud" class="hidden">
+      <div class="hud-card hud-p1" id="hud-sophia">
+        <canvas id="hud-avatar-sophia" width="54" height="54"></canvas>
+        <div class="hud-info">
+          <div class="hud-name-row">
+            <span class="hud-name">Sophia Loren</span>
+            <span class="role-badge" id="badge-sophia">FUGINDO</span>
+          </div>
+          <div class="hud-score-row">
+            <span class="hud-score" id="score-sophia">0</span>
+            <span class="hud-pts">pts</span>
+          </div>
+          <div class="dash-bar-wrap" title="Energia do Pulo (Dash)">
+            <div class="dash-bar" id="dash-sophia"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="timer-pill" id="timer-display">01:30</div>
+        <div class="hud-status-text" id="hud-status">Valendo!</div>
+        <div class="hud-controls-mini">
+          <button id="btn-sound" class="icon-btn" title="Ligar/Desligar Som">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Pausar">⏸️</button>
+          <button id="btn-menu" class="icon-btn" title="Voltar ao Menu">🏠</button>
+        </div>
+      </div>
+
+      <div class="hud-card hud-p2" id="hud-anita">
+        <div class="hud-info hud-info-right">
+          <div class="hud-name-row">
+            <span class="role-badge" id="badge-anita">PEGANDO</span>
+            <span class="hud-name">Anita</span>
+          </div>
+          <div class="hud-score-row">
+            <span class="hud-score" id="score-anita">0</span>
+            <span class="hud-pts">pts</span>
+          </div>
+          <div class="dash-bar-wrap" title="Energia do Pulo (Dash)">
+            <div class="dash-bar" id="dash-anita"></div>
+          </div>
+        </div>
+        <canvas id="hud-avatar-anita" width="54" height="54"></canvas>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+
+      <!-- Touch Controls for Mobile/Tablet -->
+      <div id="touch-controls" class="hidden">
+        <div id="joystick-zone">
+          <div id="joystick-base">
+            <div id="joystick-knob"></div>
+          </div>
+        </div>
+        <button id="btn-touch-dash">🐾 PULO!</button>
+      </div>
+
+      <!-- Start / Character Selection Overlay -->
+      <section id="screen-menu" class="overlay">
+        <div class="menu-panel">
+          <div class="title-badge">🐾 HORA DOS ZOOMIES! 🐾</div>
+          <h1 class="game-title">Sophia Loren <span>×</span> Anita</h1>
+          <p class="game-subtitle">Um pega-pega caótico pela sala de casa! Escolha sua gata e mostre quem manda no sofá.</p>
+
+          <div class="cat-picker">
+            <button class="cat-card selected" data-cat="sophia" id="pick-sophia" type="button">
+              <div class="cat-selected-tag">ESCOLHIDA ✓</div>
+              <canvas id="portrait-sophia" width="160" height="150"></canvas>
+              <h2>Sophia Loren</h2>
+              <p class="cat-coat">Tricolor • Elegante &amp; Fofinha</p>
+              <div class="cat-stats">
+                <div class="stat-row"><span>Velocidade</span><div class="stat-track"><div class="stat-fill" style="width: 82%"></div></div></div>
+                <div class="stat-row"><span>Bote / Pulo</span><div class="stat-track"><div class="stat-fill warm" style="width: 96%"></div></div></div>
+              </div>
+              <span class="cat-perk">✨ Pulo poderoso com maior alcance!</span>
+            </button>
+
+            <button class="cat-card" data-cat="anita" id="pick-anita" type="button">
+              <div class="cat-selected-tag">ESCOLHIDA ✓</div>
+              <canvas id="portrait-anita" width="160" height="150"></canvas>
+              <h2>Anita</h2>
+              <p class="cat-coat">Frajola • Ligeira &amp; Sapeca</p>
+              <div class="cat-stats">
+                <div class="stat-row"><span>Velocidade</span><div class="stat-track"><div class="stat-fill" style="width: 96%"></div></div></div>
+                <div class="stat-row"><span>Recarga</span><div class="stat-track"><div class="stat-fill mint" style="width: 94%"></div></div></div>
+              </div>
+              <span class="cat-perk">⚡ Mais rápida e recarrega o pulo voando!</span>
+            </button>
+          </div>
+
+          <div class="options-row">
+            <div class="option-group">
+              <label>Modo de Jogo</label>
+              <div class="pill-toggle" id="mode-toggle">
+                <button type="button" class="pill-btn active" data-mode="1p">1 Jogador (vs IA)</button>
+                <button type="button" class="pill-btn" data-mode="2p">2 Jogadores (Local)</button>
+              </div>
+            </div>
+
+            <div class="option-group" id="difficulty-group">
+              <label>Nível da outra gata</label>
+              <div class="pill-toggle" id="diff-toggle">
+                <button type="button" class="pill-btn" data-diff="easy">Soneca</button>
+                <button type="button" class="pill-btn active" data-diff="normal">Brincalhona</button>
+                <button type="button" class="pill-btn" data-diff="hard">Zoomies!</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="how-to-play">
+            <div class="tip">🎮 <strong>Mover:</strong> WASD ou Setas <span id="p2-controls-hint" class="hidden">• <strong>P2:</strong> Setas + Enter</span></div>
+            <div class="tip">🐾 <strong>Pulo / Bote:</strong> Espaço (ou Shift)</div>
+            <div class="tip">🛏️ <strong>Cama:</strong> Suba na senhora para ela colocar <em>ração úmida</em> em 2 pires!</div>
+            <div class="tip">🐟 <strong>Brinquedo Peixe:</strong> Pegue o peixinho de pelúcia para brincar e ganhar pontos (pule para soltar)!</div>
+            <div class="tip">🧶 <strong>Sala Real:</strong> Chute o <em>Novelo</em>, use a <em>Fonte</em>, a <em>Caixa</em>, <em>Catnip</em> e o <em>Laser</em>!</div>
+          </div>
+
+          <button id="btn-start" class="btn-primary" type="button">
+            <span>🐾 Começar o Pega-Pega!</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay hidden">
+        <div class="modal-card">
+          <h2>⏸️ Pausa para um Cochilo</h2>
+          <p>As gatinhas pararam para lamber as patinhas.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary" type="button">Continuar</button>
+            <button id="btn-restart-pause" class="btn-secondary" type="button">Recomeçar</button>
+            <button id="btn-menu-pause" class="btn-ghost" type="button">Trocar de Gata</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay hidden">
+        <div class="modal-card gameover-card">
+          <div class="winner-crown">👑</div>
+          <canvas id="winner-portrait" width="160" height="150"></canvas>
+          <h2 id="gameover-title">Sophia Loren venceu!</h2>
+          <p id="gameover-subtitle">A rainha absoluta do sofá!</p>
+
+          <div class="final-scores">
+            <div class="final-score-box">
+              <span class="fs-label">Sophia Loren</span>
+              <strong id="final-sophia">0</strong>
+            </div>
+            <div class="final-score-box">
+              <span class="fs-label">Anita</span>
+              <strong id="final-anita">0</strong>
+            </div>
+          </div>
+
+          <div class="match-highlights" id="match-highlights"></div>
+
+          <div class="modal-actions">
+            <button id="btn-play-again" class="btn-primary" type="button">🐾 Jogar Novamente</button>
+            <button id="btn-change-cat" class="btn-secondary" type="button">Trocar de Gata</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Friendly rotate-to-landscape suggestion for iPhone portrait mode -->
+  <div id="rotate-hint" class="hidden">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h3>Vire o celular de lado!</h3>
+      <p>O pega-pega da Sophia Loren e da Anita fica muito melhor na horizontal.</p>
+      <button id="btn-dismiss-rotate" class="btn-secondary" type="button">Jogar assim mesmo</button>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="cats.js"></script>
+  <script src="game.js"></script>
+  <script>
+    // Register offline Service Worker (PWA for iOS Safari & mobile browsers)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    const rotateDismiss = document.getElementById('btn-dismiss-rotate');
+    if (rotateDismiss) {
+      rotateDismiss.addEventListener('click', () => {
+        document.body.classList.add('rotate-dismissed');
+      });
+    }
+  </script>
+</body>
+</html>
